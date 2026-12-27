@@ -22,6 +22,16 @@ try {
   check("search: videos visible", (await visibleCount("ytm-video-with-context-renderer")) > 0);
   check("navigation: Shorts tab hidden", (await visibleCount("ytm-pivot-bar-item-renderer:has(.pivot-shorts)")) === 0);
 
+  // scrolling to the end of the results loads no further page
+  const resultCount = () => page.evaluate(() => document.querySelectorAll("ytm-search ytm-video-with-context-renderer").length);
+  const firstPage = await resultCount();
+  for (let round = 0; round < 3; round += 1) {
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await wait(2500);
+  }
+  const afterScrolling = await resultCount();
+  check("search: no further page when scrolling", afterScrolling === firstPage, `${firstPage} results, ${afterScrolling} after scrolling`);
+
   // a Short from the search results opens in the normal player
   const shortPath = await page.evaluate(() => document.querySelector('a[href^="/shorts/"]')?.getAttribute("href") ?? null);
   if (shortPath === null) {

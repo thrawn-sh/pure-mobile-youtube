@@ -26,6 +26,11 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
   "original-audio": [],
   "stable-volume": [],
   "shorts-as-videos": [],
+  "stop-infinite-scroll": [
+    // the spinner at the end of a list; m.youtube.com loads the next page
+    // when it scrolls into view, which a hidden element never does
+    { selector: "ytm-continuation-item-renderer" },
+  ],
   "hide-app-promos": [
     // "App öffnen" in the top bar, where a logged out user would otherwise
     // find nothing; hidden only while it links to the app

@@ -105,6 +105,14 @@ export const settingDefinitions = [
   },
   {
     kind: "switch",
+    section: "distractions",
+    key: "stop-infinite-scroll",
+    label: "Stop endless scrolling",
+    description: "Lists such as search results end after the first page instead of loading more.",
+    defaultValue: true,
+  },
+  {
+    kind: "switch",
     section: "player",
     key: "disable-captions",
     label: "No subtitles",
