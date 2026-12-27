@@ -40,7 +40,11 @@ try {
   } else {
     const shortId = shortPath.split("/")[2]?.slice(0, 11);
     await page.goto(`${origin}${shortPath}`, { waitUntil: "load", timeout: 60000 });
-    await wait(3000);
+    // the redirect follows once the settings are read, which once took
+    // longer than 3 s
+    for (let attempt = 0; attempt < 20 && !page.url().includes("/watch"); attempt += 1) {
+      await wait(500);
+    }
     const landed = page.url().replace(origin, "");
     check("shorts: open as normal videos", landed === `/watch?v=${shortId}`, landed.replace(shortId, "<id>"));
   }

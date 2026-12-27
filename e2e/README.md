@@ -59,8 +59,8 @@ Both scripts start the same way (`session.mjs`):
    navigation bar are hidden and the videos visible. Scrolls to the end of
    the results three times, 2.5 s each, and checks that no further results
    load. Opens the first Short
-   of the results (`/shorts/<id>`), wait 3 s, and checks that the page is
-   `/watch?v=<id>`.
+   of the results (`/shorts/<id>`) and checks that the page becomes
+   `/watch?v=<id>` within 10 s.
 4. Stores stable volume as switched off (`yt-player-drc-pref` = 0 in
    `localStorage`, as the player's menu does), then
    `https://m.youtube.com/watch?v=dQw4w9WgXcQ`, wait 5 s, stop if the player
