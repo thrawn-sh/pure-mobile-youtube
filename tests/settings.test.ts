@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readSettings, saveSetting, watchSettings, type SettingDefinition } from "../src/shared/settings";
 
 const definitions = [
@@ -26,6 +26,11 @@ describe("settings", () => {
     await saveSetting("second", true);
     await saveSetting("speed", 2);
     expect(await readSettings(definitions)).toEqual({ first: true, second: true, speed: 2 });
+  });
+
+  it("uses the defaults when the storage cannot be read", async () => {
+    vi.spyOn(browser.storage.local, "get").mockRejectedValue(new Error("storage unavailable"));
+    expect(await readSettings(definitions)).toEqual({ first: true, second: false, speed: 1 });
   });
 
   it("ignores stored values of the wrong type, outside the choices or not defined", async () => {

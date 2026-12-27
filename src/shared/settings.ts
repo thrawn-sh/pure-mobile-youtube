@@ -191,14 +191,24 @@ function isValid(definition: SettingDefinition, value: unknown): boolean {
   return definition.choices.some((choice) => choice.value === value);
 }
 
-export async function readSettings<D extends SettingDefinition>(definitions: readonly D[]): Promise<ValuesOf<D>> {
-  const stored = await browser.storage.local.get(null);
+function settingsFrom<D extends SettingDefinition>(definitions: readonly D[], stored: Record<string, unknown>): ValuesOf<D> {
   const settings: Record<string, unknown> = {};
   for (const definition of definitions) {
     const value = stored[definition.key];
     settings[definition.key] = isValid(definition, value) ? value : definition.defaultValue;
   }
   return settings as ValuesOf<D>;
+}
+
+export async function readSettings<D extends SettingDefinition>(definitions: readonly D[]): Promise<ValuesOf<D>> {
+  let stored: Record<string, unknown> = {};
+  try {
+    stored = await browser.storage.local.get(null);
+  } catch {
+    // the storage cannot be read (a damaged profile, the extension being
+    // updated): the defaults apply
+  }
+  return settingsFrom(definitions, stored);
 }
 
 export function watchSettings<D extends SettingDefinition>(
