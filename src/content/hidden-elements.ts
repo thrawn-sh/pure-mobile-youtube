@@ -8,10 +8,9 @@ interface HiddenElement {
   readonly page?: PageType;
 }
 
-// Elements of m.youtube.com hidden per setting. The selectors follow the
-// custom elements of the mobile site (ytm-*) and the classes of its player
-// (ytp-*); verify them against the fixtures in tests/fixtures/ when YouTube
-// changes its markup.
+// Elements of m.youtube.com hidden per setting. The fixtures in
+// tests/fixtures/ are captures of the live site; capture them again and
+// check the selectors when YouTube changes its markup.
 export const hiddenElements: Record<SettingKey, readonly HiddenElement[]> = {
   "disable-autoplay": [],
   "hide-recommendations": [
@@ -20,10 +19,6 @@ export const hiddenElements: Record<SettingKey, readonly HiddenElement[]> = {
     { selector: "ytm-section-list-renderer", page: "home" },
     // watch page: related videos below the video
     { selector: 'ytm-item-section-renderer[section-identifier="related-items"]', page: "watch" },
-    // player: suggestions at the end of the video, end cards, "more videos" when paused
-    { selector: ".html5-endscreen" },
-    { selector: ".ytp-ce-element" },
-    { selector: ".ytp-pause-overlay" },
   ],
   "disable-captions": [],
   "original-audio": [],
