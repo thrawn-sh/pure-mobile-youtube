@@ -28,6 +28,7 @@ export function applySettings(settings: Settings, controls?: Controls): void {
   controls?.playerControl.setOptions({
     disableCaptions: settings["disable-captions"],
     originalAudio: settings["original-audio"],
+    stableVolume: settings["stable-volume"],
     playbackSpeed: settings["playback-speed"],
     qualityOnWifi: settings["quality-wifi"],
     qualityOnCellular: settings["quality-cellular"],

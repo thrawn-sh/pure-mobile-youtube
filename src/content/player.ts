@@ -32,11 +32,14 @@ interface PlayerApi {
   getPlaybackRate?(): unknown;
   setPlaybackRate?(rate: number): void;
   getPlayerResponse?(): { readonly streamingData?: { readonly adaptiveFormats?: readonly AdaptiveFormat[] } } | undefined;
+  getDrcUserPreference?(): unknown;
+  setDrcUserPreference?(preference: number): void;
 }
 
 export interface PlayerOptions {
   readonly disableCaptions: boolean;
   readonly originalAudio: boolean;
+  readonly stableVolume: boolean;
   readonly playbackSpeed: number;
   readonly qualityOnWifi: Quality;
   readonly qualityOnCellular: Quality;
@@ -114,6 +117,20 @@ export function switchToOriginalAudio(api: PlayerApi): void {
   });
 }
 
+// Stable volume is called DRC (dynamic range compression) in the player. Its
+// own menu stores 1 for on and 0 for off (localStorage "yt-player-drc-pref")
+// and treats anything but the number 1 as off; nothing stored means on. The
+// player switches to the compressed audio by itself where the video has it.
+export const stableVolumeOn = 1;
+
+export function switchOnStableVolume(api: PlayerApi): void {
+  guarded(() => {
+    if (api.getDrcUserPreference?.() !== stableVolumeOn) {
+      api.setDrcUserPreference?.(stableVolumeOn);
+    }
+  });
+}
+
 // The highest quality the video offers up to the wanted one, or its lowest
 // when it offers nothing that low. "auto" leaves the choice to the player.
 export function pickQuality(wanted: Quality, available: readonly string[]): string | undefined {
@@ -180,6 +197,7 @@ export class PlayerControl {
   #options: PlayerOptions = {
     disableCaptions: false,
     originalAudio: false,
+    stableVolume: false,
     playbackSpeed: 1,
     qualityOnWifi: "auto",
     qualityOnCellular: "auto",
@@ -230,6 +248,9 @@ export class PlayerControl {
     }
     if (this.#options.originalAudio) {
       switchToOriginalAudio(api);
+    }
+    if (this.#options.stableVolume) {
+      switchOnStableVolume(api);
     }
     setPlaybackSpeed(api, video, this.#options.playbackSpeed);
     setQuality(api, networkKind() === "wifi" ? this.#options.qualityOnWifi : this.#options.qualityOnCellular);

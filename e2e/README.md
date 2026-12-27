@@ -53,7 +53,9 @@ Both scripts start the same way (`session.mjs`):
 
 2. Home page: checks that `ytm-rich-grid-renderer` is hidden and the top bar
    visible.
-3. `https://m.youtube.com/watch?v=dQw4w9WgXcQ`, wait 5 s, stop if the player
+3. Stores stable volume as switched off (`yt-player-drc-pref` = 0 in
+   `localStorage`, as the player's menu does), then
+   `https://m.youtube.com/watch?v=dQw4w9WgXcQ`, wait 5 s, stop if the player
    response is not playable (bot check). The test video plays without login,
    has an ad before it, comments, related videos, and subtitles that YouTube
    switches on by itself for a German browser.
@@ -61,7 +63,8 @@ Both scripts start the same way (`session.mjs`):
    a tap), waits up to 45 s until no ad shows (`ad-showing`) and the video is
    past 3 s, then 4 s more.
 5. Checks subtitles (`getOption("captions", "track")`), the autoplay switch
-   (`player-autonav-toggle button[aria-pressed]`), related videos, the
+   (`player-autonav-toggle button[aria-pressed]`), stable volume
+   (`getDrcUserPreference()` is 1), related videos, the
    comments teaser and the video metadata. Sets the speed to 1.5 with
    the player's `setPlaybackRate()` and reads it back from the player and the
    `<video>` element, then sets it back to 1. Reads the quality
@@ -93,6 +96,7 @@ commenters, no channel handles and no video ids remain.
 | Home: top bar visible | pass | pass |
 | Watch: subtitles off | pass | fail, `de-DE` switched on |
 | Watch: autoplay off | pass | fail, `aria-pressed=true` |
+| Watch: stable volume on | pass | fail, stays 0 |
 | Watch: related videos hidden | pass | fail |
 | Watch: comments teaser hidden | pass | fail |
 | Watch: video metadata visible | pass | pass |
@@ -107,6 +111,11 @@ Not covered:
   (eight videos from a search for "MrBeast"). The player methods the
   extension uses (`getAudioTrack`, `setAudioTrack`, `getAvailableAudioTracks`,
   `getPlayerResponse`) exist on m.youtube.com.
+- **Stable volume audio**: the test video has no compressed audio track
+  (`hasDrcAudioTrack()` is false), so only the preference is checked, not
+  the switch to that track. Eight other videos from a search asked for a
+  login. The player switches the track by itself when the preference changes
+  (`setDrcUserPreference` in `base.js`).
 - **Playback speed through the extension**: the setting defaults to 1×, and
   the scripts cannot change the extension's storage, so only the player
   method it relies on is checked, not a run with 1.5× or 2× selected.
@@ -119,6 +128,9 @@ Not covered:
 
 ## Findings that changed the extension
 
+- Stable volume is `setDrcUserPreference` / `getDrcUserPreference` on the
+  player. Its menu passes the number 1 (on) or 0 (off), and the player
+  treats anything but 1 as off, `true` included; nothing stored means on.
 - The comments teaser is a carousel item (`yt-comment-teaser-carousel-item-view-model`),
   the comments panel has the class `engagement-panel-comments-section`.
 - The autoplay switch is `player-autonav-toggle button`. The player renders

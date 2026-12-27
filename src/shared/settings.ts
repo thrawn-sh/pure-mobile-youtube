@@ -88,6 +88,14 @@ export const settingDefinitions = [
     defaultValue: true,
   },
   {
+    kind: "switch",
+    section: "player",
+    key: "stable-volume",
+    label: "Stable volume",
+    description: "Evens out quiet and loud passages, where the video offers it.",
+    defaultValue: true,
+  },
+  {
     kind: "choice",
     section: "player",
     key: "playback-speed",

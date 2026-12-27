@@ -16,6 +16,9 @@ class PlayerApiFake {
   playbackRate = 1;
   playbackRateChanges = 0;
   quality = "hd1080";
+  // 0 as stored by the player's menu after the user switched stable volume off
+  drcPreference: unknown = 0;
+  drcPreferenceChanges = 0;
   qualityLevels: readonly string[] = ["hd1080", "hd720", "large", "medium", "small", "tiny", "auto"];
 
   constructor(audioTrackId = "de.10") {
@@ -61,6 +64,13 @@ class PlayerApiFake {
   setPlaybackRate(rate: number): void {
     this.playbackRate = rate;
     this.playbackRateChanges += 1;
+  }
+  getDrcUserPreference(): unknown {
+    return this.drcPreference;
+  }
+  setDrcUserPreference(preference: unknown): void {
+    this.drcPreference = preference;
+    this.drcPreferenceChanges += 1;
   }
   getPlayerResponse(): object {
     return {
@@ -113,21 +123,22 @@ describe("player", () => {
     disableCaptions: boolean,
     originalAudio: boolean,
     playbackSpeed = 1,
-    quality: { qualityOnWifi?: Quality; qualityOnCellular?: Quality } = {},
+    more: { qualityOnWifi?: Quality; qualityOnCellular?: Quality; stableVolume?: boolean } = {},
   ): void => {
     control = new PlayerControl();
     control.setOptions({
       disableCaptions,
       originalAudio,
       playbackSpeed,
-      qualityOnWifi: quality.qualityOnWifi ?? "auto",
-      qualityOnCellular: quality.qualityOnCellular ?? "auto",
+      stableVolume: more.stableVolume ?? false,
+      qualityOnWifi: more.qualityOnWifi ?? "auto",
+      qualityOnCellular: more.qualityOnCellular ?? "auto",
     });
   };
 
   beforeEach(() => loadFixture("watch.html", "/watch?v=abc"));
   afterEach(() => {
-    control?.setOptions({ disableCaptions: false, originalAudio: false, playbackSpeed: 1, qualityOnWifi: "auto", qualityOnCellular: "auto" });
+    control?.setOptions({ disableCaptions: false, originalAudio: false, stableVolume: false, playbackSpeed: 1, qualityOnWifi: "auto", qualityOnCellular: "auto" });
     setNetwork(undefined);
     control = undefined;
   });
@@ -203,6 +214,37 @@ describe("player", () => {
     play();
     expect(api.captionsModuleLoaded).toBe(true);
     expect(api.audioTrack.id).toBe("de.10");
+    expect(api.drcPreference).toBe(0);
+  });
+
+  it("switches stable volume on when a video starts", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(false, false, 1, { stableVolume: true });
+    play();
+    // the number 1, as the player's menu sets it; true would count as off
+    expect(api.drcPreference).toBe(1);
+  });
+
+  it("leaves stable volume alone when it is already on", () => {
+    const api = new PlayerApiFake();
+    api.drcPreference = 1;
+    attachPlayer(api);
+    createControl(false, false, 1, { stableVolume: true });
+    play();
+    play(1);
+    expect(api.drcPreferenceChanges).toBe(0);
+  });
+
+  it("leaves stable volume the user switches off after the first seconds alone", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(false, false, 1, { stableVolume: true });
+    play();
+    play(enforcementSeconds + 1);
+    api.drcPreference = 0;
+    play(enforcementSeconds + 2);
+    expect(api.drcPreference).toBe(0);
   });
 
   it("sets the playback speed when a video starts", () => {
@@ -288,7 +330,7 @@ describe("player", () => {
 
   it("survives a player without these methods", () => {
     attachPlayer({});
-    createControl(true, true);
+    createControl(true, true, 1, { stableVolume: true });
     expect(() => play()).not.toThrow();
   });
 
@@ -298,7 +340,7 @@ describe("player", () => {
       throw new Error("changed");
     };
     attachPlayer(api);
-    createControl(true, true);
+    createControl(true, true, 1, { stableVolume: true });
     expect(() => play()).not.toThrow();
     expect(api.audioTrack.id).toBe("en.4");
   });

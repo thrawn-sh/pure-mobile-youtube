@@ -15,15 +15,24 @@ try {
   check("home: feed hidden", (await visibleCount("ytm-rich-grid-renderer")) === 0);
   check("home: top bar visible", (await visibleCount("ytm-mobile-topbar-renderer")) > 0);
 
+  // stable volume switched off as the player's own menu stores it, so that
+  // the check can tell the extension from YouTube's default (on)
+  await page.evaluate(() => {
+    const now = Date.now();
+    localStorage.setItem("yt-player-drc-pref", JSON.stringify({ data: "0", expiration: now + 31536e6, creation: now }));
+  });
+
   // watch page, after the ad
   const { adSeen } = await openTestVideo(page);
   await wait(4000);
   const state = await page.evaluate(() => ({
     captionLanguage: document.querySelector(".html5-video-player").getOption("captions", "track")?.languageCode ?? null,
     autoplay: document.querySelector("player-autonav-toggle button")?.getAttribute("aria-pressed") ?? "missing",
+    stableVolume: document.querySelector(".html5-video-player").getDrcUserPreference?.() ?? "missing",
   }));
   check("watch: subtitles off", state.captionLanguage === null, `track ${state.captionLanguage}`);
   check("watch: autoplay off", state.autoplay === "false", `aria-pressed=${state.autoplay}`);
+  check("watch: stable volume on", state.stableVolume === 1, `getDrcUserPreference() ${JSON.stringify(state.stableVolume)}`);
   check("watch: related videos hidden", (await visibleCount('ytm-item-section-renderer[section-identifier="related-items"] ytm-video-with-context-renderer')) === 0);
   check("watch: comments teaser hidden", (await visibleCount("comments-entry-point-teaser-view-model")) === 0);
   check("watch: video metadata visible", (await visibleCount("ytm-slim-video-metadata-section-renderer")) > 0);

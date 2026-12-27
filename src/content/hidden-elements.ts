@@ -22,6 +22,7 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
   ],
   "disable-captions": [],
   "original-audio": [],
+  "stable-volume": [],
   "hide-comments": [
     // watch page: comments teaser in the carousel below the video
     { selector: "yt-carousel-item-view-model:has(> yt-comment-teaser-carousel-item-view-model)" },
