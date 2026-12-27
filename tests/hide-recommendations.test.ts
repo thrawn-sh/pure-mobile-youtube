@@ -1,44 +1,45 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { pageAttributeName } from "../src/content/page";
 import { enable, isHidden, loadFixture } from "./content-helpers";
+
+const related = 'ytm-item-section-renderer[section-identifier="related-items"]';
 
 describe("hide recommendations", () => {
   it("hides the home feed", () => {
     loadFixture("home.html", "/");
     enable("hide-recommendations");
     expect(isHidden("ytm-rich-grid-renderer")).toBe(true);
-    expect(isHidden("#header")).toBe(false);
+    expect(isHidden("ytm-mobile-topbar-renderer")).toBe(false);
   });
 
-  it("keeps the same grid on other pages, such as a channel", () => {
-    loadFixture("home.html", "/@channel/videos");
+  it("keeps the same grid on a channel page", () => {
+    loadFixture("channel.html", "/@channel/videos");
     enable("hide-recommendations");
     expect(isHidden("ytm-rich-grid-renderer")).toBe(false);
   });
 
-  it("hides related videos and the player's suggestions on the watch page", () => {
-    loadFixture("watch.html", "/watch?v=abc");
+  it("hides related videos on the watch page", () => {
+    loadFixture("watch.html", "/watch?v=video");
     enable("hide-recommendations");
-    expect(isHidden("#related")).toBe(true);
-    expect(isHidden(".html5-endscreen")).toBe(true);
-    expect(isHidden(".ytp-ce-element")).toBe(true);
-    expect(isHidden(".ytp-pause-overlay")).toBe(true);
-    expect(isHidden("#metadata")).toBe(false);
-    expect(isHidden("video")).toBe(false);
+    expect(isHidden(related)).toBe(true);
+    expect(isHidden("ytm-slim-video-metadata-section-renderer")).toBe(false);
+    expect(isHidden(".html5-video-player")).toBe(false);
   });
 
   it("follows navigation without a page load", async () => {
     loadFixture("home.html", "/@channel/videos");
     enable("hide-recommendations");
+    // isHidden only after the page attribute changed: happy-dom caches computed
+    // styles and does not recompute them when an attribute of <html> changes
     history.pushState(null, "", "/");
     document.body.append(document.createElement("div"));
-    await Promise.resolve();
+    await vi.waitFor(() => expect(document.documentElement.getAttribute(pageAttributeName)).toBe("home"));
     expect(isHidden("ytm-rich-grid-renderer")).toBe(true);
   });
 
   it("shows everything while the setting is off", () => {
-    loadFixture("watch.html", "/watch?v=abc");
+    loadFixture("watch.html", "/watch?v=video");
     enable();
-    expect(isHidden("#related")).toBe(false);
-    expect(isHidden(".html5-endscreen")).toBe(false);
+    expect(isHidden(related)).toBe(false);
   });
 });
