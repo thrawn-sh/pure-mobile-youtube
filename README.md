@@ -16,6 +16,9 @@ mise run test         # unit tests against DOM fixtures
 mise run package      # zip in artifacts/
 ```
 
+Checks against the live m.youtube.com and the capture of the test fixtures
+are described in [e2e/README.md](e2e/README.md).
+
 Run the extension:
 
 ```sh
@@ -32,7 +35,8 @@ Firefox for Android, then pass `--android-device=<id>` (from `adb devices`).
 - `src/options/` options page
 - `src/shared/` settings shared by both
 - `tests/` vitest unit tests (happy-dom) with a fake of the WebExtension API
-- `tests/fixtures/` DOM excerpts of m.youtube.com for the tests
+- `tests/fixtures/` reduced captures of m.youtube.com for the tests
+- `e2e/` checks against the live m.youtube.com, capture of the fixtures
 - `static/` manifest, HTML and CSS, copied to `dist/` unchanged
 - `scripts/build.mjs` esbuild bundling, not minified (readable for the
   addons.mozilla.org source review)

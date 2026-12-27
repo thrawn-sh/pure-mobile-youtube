@@ -1,0 +1,48 @@
+// Checks the extension against the live m.youtube.com. With
+// --without-extension the same checks run against the plain site and are
+// expected to fail, which shows that each check can tell the difference.
+import { openSession, openTestVideo, origin, testVideo, wait } from "./session.mjs";
+
+const withExtension = !process.argv.includes("--without-extension");
+const { browser, page } = await openSession({ withExtension });
+const results = [];
+const check = (name, passed, detail = "") => results.push({ name, passed, detail });
+const visibleCount = (selector) =>
+  page.evaluate((selector) => [...document.querySelectorAll(selector)].filter((element) => element.getClientRects().length > 0 && getComputedStyle(element).display !== "none").length, selector);
+
+try {
+  // home page
+  check("home: feed hidden", (await visibleCount("ytm-rich-grid-renderer")) === 0);
+  check("home: top bar visible", (await visibleCount("ytm-mobile-topbar-renderer")) > 0);
+
+  // watch page, after the ad
+  const { adSeen } = await openTestVideo(page);
+  await wait(4000);
+  const state = await page.evaluate(() => ({
+    captionLanguage: document.querySelector(".html5-video-player").getOption("captions", "track")?.languageCode ?? null,
+    autoplay: document.querySelector("player-autonav-toggle button")?.getAttribute("aria-pressed") ?? "missing",
+  }));
+  check("watch: subtitles off", state.captionLanguage === null, `track ${state.captionLanguage}`);
+  check("watch: autoplay off", state.autoplay === "false", `aria-pressed=${state.autoplay}`);
+  check("watch: related videos hidden", (await visibleCount('ytm-item-section-renderer[section-identifier="related-items"] ytm-video-with-context-renderer')) === 0);
+  check("watch: comments teaser hidden", (await visibleCount("comments-entry-point-teaser-view-model")) === 0);
+  check("watch: video metadata visible", (await visibleCount("ytm-slim-video-metadata-section-renderer")) > 0);
+
+  // end of the video: without autoplay the page stays on this video
+  await page.evaluate(() => {
+    const video = document.querySelector("video");
+    video.currentTime = video.duration - 2;
+  });
+  await wait(20000);
+  const path = page.url().replace(origin, "");
+  check("watch: no next video after the end", path.includes(testVideo), path);
+  console.log(`ad before the video: ${adSeen}`);
+} finally {
+  await browser.close();
+}
+
+console.log(`m.youtube.com ${withExtension ? "with" : "without"} the extension, ${new Date().toISOString().slice(0, 10)}`);
+for (const { name, passed, detail } of results) {
+  console.log(`${passed ? "PASS" : "FAIL"} ${name}${detail ? ` (${detail})` : ""}`);
+}
+process.exitCode = withExtension && results.some(({ passed }) => !passed) ? 1 : 0;

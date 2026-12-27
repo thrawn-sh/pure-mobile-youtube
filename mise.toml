@@ -45,3 +45,18 @@ if grep -iqE '^co-authored-by:.*(claude|anthropic|copilot|openai|chatgpt|gemini|
   exit 1
 fi
 '''
+
+[tasks."e2e:setup"]
+description = "Download Firefox (and its libraries where missing) for the e2e checks"
+run = "e2e/setup.sh"
+
+[tasks."e2e:verify"]
+description = "Check the extension against the live m.youtube.com (not in hooks or CI)"
+depends = ["build"]
+dir = "e2e"
+run = "node verify.mjs"
+
+[tasks."e2e:capture"]
+description = "Capture reduced DOMs of m.youtube.com into tests/fixtures/"
+dir = "e2e"
+run = "node capture.mjs"

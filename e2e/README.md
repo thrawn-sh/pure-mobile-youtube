@@ -1,0 +1,119 @@
+# e2e: checks against the live m.youtube.com
+
+Two scripts drive a headless Firefox with a Firefox for Android user agent
+against the real m.youtube.com:
+
+- `verify.mjs` loads the extension from `dist/` and checks what it does
+- `capture.mjs` loads the pages without the extension and stores reduced
+  captures of their DOM as unit test fixtures in `tests/fixtures/`
+
+Neither runs in the git hooks or in CI. YouTube asks data center addresses
+to log in ("confirm you're not a bot") for many videos, and asks more often
+the more pages an address loads, so the results depend on the network and
+cannot be repeated at will.
+
+## Running
+
+```sh
+mise run e2e:setup                     # once: Firefox (and libraries, see below) into e2e/.cache/
+mise run e2e:verify                    # build, then check the extension
+mise run e2e:verify -- --without-extension   # the same checks against the plain site
+mise run e2e:capture                   # write tests/fixtures/*.html
+```
+
+`setup.sh` downloads the current Firefox release with `@puppeteer/browsers`.
+Where Firefox's system libraries (GTK, NSS, ALSA, X11) are missing and there
+is no root, as in the development container, it downloads the Debian
+packages with `apt-get download` and unpacks them into `e2e/.cache/sysroot/`
+without installing them; `browser.mjs` then points `LD_LIBRARY_PATH` there.
+In that setup Firefox's sandbox is switched off, because it needs `chroot`,
+which an unprivileged container does not allow. The browser loads nothing
+but m.youtube.com.
+
+## Browser
+
+| Setting | Value |
+|---|---|
+| Browser | Firefox 162.0.2 for Linux, headless, driven by Puppeteer over WebDriver BiDi |
+| Extension | `dist/`, installed as a temporary add-on |
+| User agent | `Mozilla/5.0 (Android 15; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0` |
+| Viewport | 412 × 915 |
+| Language | `de-DE, de` |
+| Autoplay of media | allowed (`media.autoplay.default = 0`) |
+| Login | none, a fresh profile per run |
+| Cookies | consent declined ("Alle ablehnen" in `ytm-consent-bump-v2-renderer`) |
+
+## Pages and steps
+
+Both scripts start the same way (`session.mjs`):
+
+1. `https://m.youtube.com/`, wait 3 s, decline the cookie consent, wait 3 s.
+
+`verify.mjs` then:
+
+2. Home page: checks that `ytm-rich-grid-renderer` is hidden and the top bar
+   visible.
+3. `https://m.youtube.com/watch?v=dQw4w9WgXcQ`, wait 5 s, stop if the player
+   response is not playable (bot check). The test video plays without login,
+   has an ad before it, comments, related videos, and subtitles that YouTube
+   switches on by itself for a German browser.
+4. Starts the video with the player's `playVideo()` (m.youtube.com waits for
+   a tap), waits up to 45 s until no ad shows (`ad-showing`) and the video is
+   past 3 s, then 4 s more.
+5. Checks subtitles (`getOption("captions", "track")`), the autoplay switch
+   (`player-autonav-toggle button[aria-pressed]`), related videos, the
+   comments teaser and the video metadata.
+6. Seeks to 2 s before the end, waits 20 s and checks that the page is still
+   on the test video.
+
+`capture.mjs` then, without the extension:
+
+2. Home page → `home.html`.
+3. Test video as in steps 3 and 4 above, paused → `watch.html`.
+4. Taps `comments-entry-point-teaser-view-model`, waits 4 s →
+   `watch-comments.html`.
+5. `https://m.youtube.com/@RickAstleyYT/videos`, wait 5 s → `channel.html`.
+
+Each capture is `document.body` after rendering, reduced in `reduce()`:
+scripts, styles, `<meta>`, `<link>`, iframes, SVG paths, image URLs and
+inline styles are removed; every text and every `aria-label`, `title`, `alt`,
+`content` and `placeholder` becomes a placeholder; links keep their kind only
+(`/watch?v=video`, `/shorts/video`, `/@channel`, `#`). No names or texts of
+commenters, no channel handles and no video ids remain.
+
+## Results on 2026-12-27
+
+| Check | With the extension | Without |
+|---|---|---|
+| Home: feed hidden | pass | fail, feed visible |
+| Home: top bar visible | pass | pass |
+| Watch: subtitles off | pass | fail, `de-DE` switched on |
+| Watch: autoplay off | pass | fail, `aria-pressed=true` |
+| Watch: related videos hidden | pass | fail |
+| Watch: comments teaser hidden | pass | fail |
+| Watch: video metadata visible | pass | pass |
+| Watch: no next video after the end | pass | fail, next video opened |
+
+Not covered:
+
+- **Original audio instead of dubbing**: no video with several audio tracks
+  played from the container; YouTube asked for a login for every candidate
+  (eight videos from a search for "MrBeast"). The player methods the
+  extension uses (`getAudioTrack`, `setAudioTrack`, `getAvailableAudioTracks`,
+  `getPlayerResponse`) exist on m.youtube.com.
+- **Shorts**: the home page without login had no Shorts links to follow.
+- **End screen suggestions**: m.youtube.com shows none at the end of a video
+  with autoplay off; the desktop player's classes (`.html5-endscreen`,
+  `.ytp-ce-element`, `.ytp-pause-overlay`) do not occur.
+
+## Findings that changed the extension
+
+- The comments teaser is a carousel item (`yt-comment-teaser-carousel-item-view-model`),
+  the comments panel has the class `engagement-panel-comments-section`.
+- The autoplay switch is `player-autonav-toggle button`. The player renders
+  it again when the video starts after the ad and restores autoplay to on,
+  so the extension switches it off again each time (at most five times per
+  video).
+- Ads play in the same `<video>` element before the video; the first seconds
+  in which the extension switches subtitles and audio count from the video
+  itself.
