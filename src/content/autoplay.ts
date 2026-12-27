@@ -10,6 +10,10 @@ export const autoplayToggleSelector = 'player-autonav-toggle button[aria-pressed
 // the switch could not be switched off in time.
 export const countdownCancelSelector = 'player-endscreen [data-has-timer-countdown="true"] ytm-button-renderer.icon-remove button';
 
+// Both in one query: it runs on every change of the page, and mostly finds
+// nothing.
+const switchOffSelector = `${autoplayToggleSelector}, ${countdownCancelSelector}`;
+
 // The player renders the switch again when the video starts after an ad and
 // restores its own state into it, so switching it off once is not enough: a
 // video with one ad took four clicks on the live site, and every ad break
@@ -70,10 +74,14 @@ export class AutoplayBlocker {
     if (!this.#enabled || currentVideoId() === this.#userChoiceVideo) {
       return;
     }
-    const target =
-      document.querySelector<HTMLButtonElement>(autoplayToggleSelector) ?? document.querySelector<HTMLButtonElement>(countdownCancelSelector);
+    let target = document.querySelector<HTMLButtonElement>(switchOffSelector);
     if (target === null) {
       return;
+    }
+    // The switch goes first: cancelling the countdown leaves autoplay on for
+    // the next video.
+    if (!target.matches(autoplayToggleSelector)) {
+      target = document.querySelector<HTMLButtonElement>(autoplayToggleSelector) ?? target;
     }
     const now = Date.now();
     this.#clickTimes = this.#clickTimes.filter((time) => now - time < clickWindowMilliseconds);

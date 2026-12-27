@@ -137,6 +137,16 @@ describe("autoplay", () => {
     expect(clicks()).toBe(1 + 6 * 3);
   });
 
+  it("looks for the switch and the countdown in one query per change of the page", async () => {
+    countClicks();
+    createBlocker().setEnabled(true);
+    const queries = vi.spyOn(document, "querySelector");
+    document.body.append(document.createElement("div"));
+    await observerRound();
+    expect(queries).toHaveBeenCalledTimes(1);
+    queries.mockRestore();
+  });
+
   it("switches autoplay off again for the next video", async () => {
     const clicks = countClicks();
     createBlocker().setEnabled(true);
@@ -204,6 +214,17 @@ describe("autoplay countdown at the end of a video", () => {
     countdown?.setAttribute("data-has-timer-countdown", "true");
     await observerRound();
     expect(clicks()).toBe(1);
+  });
+
+  it("switches autoplay off rather than cancel the countdown when both show", () => {
+    const cancelClicks = countCancelClicks();
+    // the countdown comes first in the page
+    document.body.prepend(document.querySelector("player-endscreen") as Element);
+    toggle().setAttribute("aria-pressed", "true");
+    const toggleClicks = countClicksOn(toggle());
+    createBlocker().setEnabled(true);
+    expect(toggleClicks()).toBe(1);
+    expect(cancelClicks()).toBe(0);
   });
 
   it("leaves the countdown alone when the user switched autoplay on for this video", () => {
