@@ -25,6 +25,7 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
   "disable-captions": [],
   "original-audio": [],
   "stable-volume": [],
+  "landscape-video-only": [],
   "shorts-as-videos": [],
   "stop-infinite-scroll": [
     // the spinner at the end of a list; m.youtube.com loads the next page

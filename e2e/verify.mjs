@@ -1,6 +1,7 @@
 // Checks the extension against the live m.youtube.com. With
 // --without-extension the same checks run against the plain site and are
 // expected to fail, which shows that each check can tell the difference.
+import { mobileViewport } from "./browser.mjs";
 import { openSession, openTestVideo, origin, testVideo, wait } from "./session.mjs";
 
 const withExtension = !process.argv.includes("--without-extension");
@@ -110,6 +111,36 @@ try {
     return { current: player.getPlaybackQuality?.(), available: [...(player.getAvailableQualityLevels?.() ?? [])].join(","), connection: "connection" in navigator };
   });
   check("watch: quality 144p on mobile data", quality.current === "tiny", `${quality.current} of ${quality.available}, navigator.connection ${quality.connection}`);
+
+  // turned sideways: the video fills the screen, nothing else shows. Every
+  // page.evaluate counts as a tap, after which Firefox grants the
+  // extension's fullscreen request, and the headless Firefox loses the page
+  // in fullscreen. The wait lets that activation run out (5 s), as on a
+  // phone that is turned without a tap just before, where the request is
+  // denied and the layout fills the page instead.
+  await wait(6000);
+  await page.setViewport({ width: mobileViewport.height, height: mobileViewport.width });
+  await wait(2000);
+  const sideways = await page.evaluate(() => {
+    const rect = (element) => {
+      const box = element?.getBoundingClientRect();
+      return box === undefined ? null : { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) };
+    };
+    const container = document.querySelector("#player-container-id");
+    const covered = [[20, 20], [innerWidth - 20, 20], [20, innerHeight - 20], [innerWidth - 20, innerHeight - 20]].every(([x, y]) => container?.contains(document.elementFromPoint(x, y)));
+    return { viewport: { width: innerWidth, height: innerHeight }, container: rect(container), video: rect(document.querySelector("video.html5-main-video")), covered };
+  });
+  if (process.env.E2E_SCREENSHOT) {
+    await page.screenshot({ path: process.env.E2E_SCREENSHOT.replace(/\.png$/, "-sideways.png") });
+  }
+  const { viewport, container, video } = sideways;
+  const fills = container?.x === 0 && container.y === 0 && container.width === viewport.width && container.height === viewport.height;
+  const videoFits =
+    video !== null && video.width > 0 && video.height > 0 && video.x >= 0 && video.y >= 0 && video.x + video.width <= viewport.width && video.y + video.height <= viewport.height && (video.width === viewport.width || video.height === viewport.height);
+  check("sideways: player covers the screen", fills && sideways.covered, JSON.stringify(container));
+  check("sideways: whole video visible, as large as fits", videoFits, JSON.stringify(video));
+  await page.setViewport(mobileViewport);
+  await wait(1500);
 
   // end of the video: without autoplay the page stays on this video
   await page.evaluate(() => {

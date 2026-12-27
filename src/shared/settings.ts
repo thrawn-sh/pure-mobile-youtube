@@ -136,6 +136,14 @@ export const settingDefinitions = [
     defaultValue: true,
   },
   {
+    kind: "switch",
+    section: "player",
+    key: "landscape-video-only",
+    label: "Video only when sideways",
+    description: "Turned sideways, the video fills the screen and everything else is hidden.",
+    defaultValue: true,
+  },
+  {
     kind: "choice",
     section: "player",
     key: "playback-speed",
