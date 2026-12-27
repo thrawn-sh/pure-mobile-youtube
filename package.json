@@ -12,13 +12,14 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "web-ext lint --source-dir dist",
-    "package": "web-ext build --source-dir dist --artifacts-dir artifacts --filename \"{name}-{version}.xpi\" --overwrite-dest",
+    "package": "node scripts/package.mjs",
     "start:android": "web-ext run --source-dir dist --target firefox-android",
     "start:desktop": "web-ext run --source-dir dist --start-url https://m.youtube.com"
   },
   "devDependencies": {
     "@types/webextension-polyfill": "0.12.6",
     "esbuild": "0.28.2",
+    "fflate": "0.8.4",
     "happy-dom": "21.0.4",
     "typescript": "7.0.2",
     "vitest": "5.1.2",

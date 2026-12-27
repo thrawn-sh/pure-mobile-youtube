@@ -14,10 +14,40 @@ mise run build        # bundle into dist/
 mise run lint         # tsc type check and web-ext lint
 mise run test         # unit tests against DOM fixtures
 mise run package      # unsigned .xpi in artifacts/
+mise run reproducible # build twice, compare the checksums
 ```
 
 Checks against the live m.youtube.com and the capture of the test fixtures
 are described in [e2e/README.md](e2e/README.md).
+
+## Reproducible build
+
+The same commit gives the same `.xpi`, byte for byte:
+
+- node is pinned in `mise.toml`, every npm package exactly in
+  `package-lock.json` (`npm ci`)
+- esbuild bundles without minifying and gives the same `dist/` for the same
+  sources
+- `scripts/package.mjs` packs `dist/` with fflate (pure JavaScript, so the
+  system's zlib does not matter): files in sorted order, permissions 0644, no
+  directory entries, every file dated to the time of the last commit, or to
+  `SOURCE_DATE_EPOCH` where set (for builds without git history)
+
+To check a published `.xpi` against the sources:
+
+```sh
+git clone https://code.shadowhunt.de/open-source/pure-mobile-youtube.git
+cd pure-mobile-youtube
+git checkout <commit>
+mise install
+mise run install
+mise run package
+sha256sum artifacts/*.xpi
+```
+
+`mise run reproducible` builds twice from scratch, the second time with a
+different umask, time zone and fresh file times, and fails if the checksums
+differ.
 
 Run the extension:
 
