@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import { readSettings, saveSetting, watchSettings, type SettingDefinition } from "../src/shared/settings";
 
 const definitions = [
-  { kind: "switch", key: "first", label: "First", defaultValue: true },
-  { kind: "switch", key: "second", label: "Second", defaultValue: false },
+  { kind: "switch", section: "test", key: "first", label: "First", defaultValue: true },
+  { kind: "switch", section: "test", key: "second", label: "Second", defaultValue: false },
   {
     kind: "choice",
+    section: "test",
     key: "speed",
     label: "Speed",
     choices: [

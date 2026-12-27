@@ -1,7 +1,12 @@
-export interface SwitchSettingDefinition<Key extends string = string> {
-  readonly kind: "switch";
+interface CommonSettingDefinition<Key extends string> {
+  readonly section: string;
   readonly key: Key;
   readonly label: string;
+  readonly description?: string;
+}
+
+export interface SwitchSettingDefinition<Key extends string = string> extends CommonSettingDefinition<Key> {
+  readonly kind: "switch";
   readonly defaultValue: boolean;
 }
 
@@ -10,10 +15,8 @@ export interface Choice {
   readonly label: string;
 }
 
-export interface ChoiceSettingDefinition<Key extends string = string> {
+export interface ChoiceSettingDefinition<Key extends string = string> extends CommonSettingDefinition<Key> {
   readonly kind: "choice";
-  readonly key: Key;
-  readonly label: string;
   readonly choices: readonly Choice[];
   readonly defaultValue: number | string;
 }
@@ -34,17 +37,62 @@ export const qualityChoices = [
 
 export type Quality = (typeof qualityChoices)[number]["value"];
 
-// The order here is the order on the options page.
+export const sections = [
+  { key: "distractions", title: "Distractions" },
+  { key: "player", title: "Player" },
+  { key: "quality", title: "Quality" },
+] as const;
+
+export type SectionKey = (typeof sections)[number]["key"];
+
+// The order here is the order on the options page, within each section.
 export const settingDefinitions = [
-  { kind: "switch", key: "disable-autoplay", label: "No autoplay of the next video", defaultValue: true },
-  { kind: "switch", key: "hide-recommendations", label: "Hide recommendations", defaultValue: true },
-  { kind: "switch", key: "hide-comments", label: "Hide comments", defaultValue: true },
-  { kind: "switch", key: "disable-captions", label: "No subtitles", defaultValue: true },
-  { kind: "switch", key: "original-audio", label: "Original audio instead of automatic dubbing", defaultValue: true },
+  {
+    kind: "switch",
+    section: "distractions",
+    key: "disable-autoplay",
+    label: "No autoplay",
+    description: "The next video does not start by itself.",
+    defaultValue: true,
+  },
+  {
+    kind: "switch",
+    section: "distractions",
+    key: "hide-recommendations",
+    label: "Hide recommendations",
+    description: "No feed on the home page, no related videos below a video.",
+    defaultValue: true,
+  },
+  {
+    kind: "switch",
+    section: "distractions",
+    key: "hide-comments",
+    label: "Hide comments",
+    description: "Neither the preview below the video nor the comments panel.",
+    defaultValue: true,
+  },
+  {
+    kind: "switch",
+    section: "player",
+    key: "disable-captions",
+    label: "No subtitles",
+    description: "Also no automatically translated subtitles.",
+    defaultValue: true,
+  },
+  {
+    kind: "switch",
+    section: "player",
+    key: "original-audio",
+    label: "Original audio",
+    description: "The original audio track instead of an automatic dubbing.",
+    defaultValue: true,
+  },
   {
     kind: "choice",
+    section: "player",
     key: "playback-speed",
     label: "Playback speed",
+    description: "Set when a video starts; change it in the player as usual.",
     choices: [
       { value: 1, label: "1×" },
       { value: 1.5, label: "1.5×" },
@@ -54,15 +102,19 @@ export const settingDefinitions = [
   },
   {
     kind: "choice",
+    section: "quality",
     key: "quality-wifi",
-    label: "Quality on Wi-Fi",
+    label: "On Wi-Fi",
+    description: "Or the next lower quality the video offers.",
     choices: qualityChoices,
     defaultValue: "hd720",
   },
   {
     kind: "choice",
+    section: "quality",
     key: "quality-cellular",
-    label: "Quality on mobile data",
+    label: "On mobile data",
+    description: "Also used when the network is unknown.",
     choices: qualityChoices,
     defaultValue: "tiny",
   },
