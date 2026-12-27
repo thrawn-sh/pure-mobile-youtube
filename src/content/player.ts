@@ -49,8 +49,15 @@ export interface PlayerOptions {
 // The player picks subtitles, the audio track, the speed and the quality
 // while a video starts and may load them a moment later. The settings are
 // enforced during the first seconds of each video only, so the user can still
-// change them afterwards.
+// change them afterwards. These are seconds played, wherever the video starts:
+// a link with a time (&t=120) or a video resumed where the user left it
+// starts far from 0.
 export const enforcementSeconds = 5;
+
+// The video element reports its time a few times a second while playing.
+// Larger steps are seeks, or the time of the previous video the player still
+// reports for a moment, and do not count as played.
+const maximumPlaybackStep = 2;
 
 // The player's settings (quality, speed, audio track, subtitles) and its
 // subtitles button. Once the user taps one of them, the user decides for the
@@ -226,6 +233,8 @@ export class PlayerControl {
   };
   #enforcedVideo: string | undefined;
   #enforcementEnded = false;
+  #playedSeconds = 0;
+  #lastTime: number | undefined;
   // A video in which the user opened the player settings themselves.
   #userChoiceVideo: string | undefined;
 
@@ -233,7 +242,7 @@ export class PlayerControl {
     // Media events do not bubble, but they pass the document while capturing.
     const onMediaEvent = (event: Event): void => {
       if (event.target instanceof HTMLVideoElement) {
-        this.#enforce(event.target);
+        this.#enforce(event.target, event.type);
       }
     };
     for (const type of ["loadeddata", "playing", "timeupdate"]) {
@@ -255,12 +264,19 @@ export class PlayerControl {
     this.#options = options;
   }
 
-  #enforce(video: HTMLVideoElement): void {
+  #enforce(video: HTMLVideoElement, eventType: string): void {
+    // After the first seconds, the frequent time updates end here without a
+    // call into the page; a new video fires loadeddata and playing.
+    if (this.#enforcementEnded && eventType === "timeupdate") {
+      return;
+    }
     const api = playerApi(video);
     const videoId = loadedVideoId(api);
     if (videoId !== this.#enforcedVideo) {
       this.#enforcedVideo = videoId;
       this.#enforcementEnded = false;
+      this.#playedSeconds = 0;
+      this.#lastTime = undefined;
     }
     if (this.#enforcementEnded || videoId === this.#userChoiceVideo) {
       return;
@@ -268,9 +284,11 @@ export class PlayerControl {
     // Ads play in the same video element before the video; the first seconds
     // that count are those of the video itself.
     if (video.closest(".html5-video-player")?.classList.contains("ad-showing") === true) {
+      this.#lastTime = undefined;
       return;
     }
-    if (video.currentTime > enforcementSeconds) {
+    this.#countPlayback(video.currentTime);
+    if (this.#playedSeconds > enforcementSeconds) {
       this.#enforcementEnded = true;
       return;
     }
@@ -288,5 +306,15 @@ export class PlayerControl {
     }
     setPlaybackSpeed(api, video, this.#options.playbackSpeed);
     setQuality(api, networkKind() === "wifi" ? this.#options.qualityOnWifi : this.#options.qualityOnCellular);
+  }
+
+  #countPlayback(time: number): void {
+    if (this.#lastTime !== undefined) {
+      const step = time - this.#lastTime;
+      if (step > 0 && step <= maximumPlaybackStep) {
+        this.#playedSeconds += step;
+      }
+    }
+    this.#lastTime = time;
   }
 }

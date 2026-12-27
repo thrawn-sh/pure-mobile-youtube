@@ -22,6 +22,7 @@ class PlayerApiFake {
   qualityLevels: readonly string[] = ["hd1080", "hd720", "large", "medium", "small", "tiny", "auto"];
   // the video the player has loaded, undefined where the player lacks the method
   loadedVideo: string | undefined = undefined;
+  videoDataCalls = 0;
 
   constructor(audioTrackId = "de.10") {
     this.audioTrack = this.audioTracks.find((track) => track.id === audioTrackId) ?? { id: audioTrackId };
@@ -68,6 +69,7 @@ class PlayerApiFake {
     this.playbackRateChanges += 1;
   }
   getVideoData(): object | undefined {
+    this.videoDataCalls += 1;
     return this.loadedVideo === undefined ? undefined : { video_id: this.loadedVideo };
   }
   getDrcUserPreference(): unknown {
@@ -119,6 +121,15 @@ function attachPlayer(api: object): void {
 function play(at = 0): void {
   Object.defineProperty(video(), "currentTime", { value: at, configurable: true });
   video().dispatchEvent(new Event("playing"));
+}
+
+// Plays from the given time on, with the time updates of a playing video.
+function playFor(seconds: number, from = 0): void {
+  play(from);
+  for (let played = 0.25; played <= seconds; played += 0.25) {
+    Object.defineProperty(video(), "currentTime", { value: from + played, configurable: true });
+    video().dispatchEvent(new Event("timeupdate"));
+  }
 }
 
 describe("player", () => {
@@ -196,7 +207,10 @@ describe("player", () => {
     const api = new PlayerApiFake();
     attachPlayer(api);
     createControl(true, true);
-    play(enforcementSeconds + 1);
+    playFor(enforcementSeconds + 1);
+    api.captionTrack = { languageCode: "de", kind: "asr" };
+    api.captionsModuleLoaded = true; // the user switches subtitles on
+    api.audioTrack = { id: "de.10" }; // and the dubbed audio
     play(0);
     expect(api.captionsModuleLoaded).toBe(true);
     expect(api.audioTrack.id).toBe("de.10");
@@ -206,10 +220,57 @@ describe("player", () => {
     const api = new PlayerApiFake();
     attachPlayer(api);
     createControl(true, false);
-    play(enforcementSeconds + 1);
+    playFor(enforcementSeconds + 1);
+    api.captionTrack = { languageCode: "de", kind: "asr" };
+    api.captionsModuleLoaded = true;
     history.pushState(null, "", "/watch?v=next");
     play(0);
     expect(api.captionsModuleLoaded).toBe(false);
+  });
+
+  it("enforces the settings in a video that starts later, as with a link with a time", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(true, false, 2);
+    play(120);
+    expect(api.captionsModuleLoaded).toBe(false);
+    expect(api.playbackRate).toBe(2);
+  });
+
+  it("ends the first seconds after five seconds played from where the video starts", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(false, false, 2);
+    playFor(enforcementSeconds - 1, 120);
+    api.playbackRate = 1;
+    playFor(0.25, 120 + enforcementSeconds - 1);
+    expect(api.playbackRate).toBe(2); // still within the first seconds
+    playFor(1, 120 + enforcementSeconds - 0.75);
+    api.playbackRate = 1; // picked by the user
+    playFor(0.25, 120 + enforcementSeconds + 0.25);
+    expect(api.playbackRate).toBe(1);
+  });
+
+  it("does not call into the player on time updates after the first seconds", () => {
+    const api = new PlayerApiFake();
+    api.loadedVideo = "abc";
+    attachPlayer(api);
+    createControl(true, false);
+    playFor(enforcementSeconds + 1);
+    const calls = api.videoDataCalls;
+    video().dispatchEvent(new Event("timeupdate"));
+    expect(api.videoDataCalls).toBe(calls);
+  });
+
+  it("does not count a seek as played", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(false, false, 2);
+    play(0);
+    play(60); // the user jumps ahead within the first seconds
+    api.playbackRate = 1;
+    play(60.25);
+    expect(api.playbackRate).toBe(2);
   });
 
   it("follows the video the player has loaded, not the address", () => {
@@ -294,8 +355,7 @@ describe("player", () => {
     const api = new PlayerApiFake();
     attachPlayer(api);
     createControl(false, false, 1, { stableVolume: true });
-    play();
-    play(enforcementSeconds + 1);
+    playFor(enforcementSeconds + 1);
     api.drcPreference = 0;
     play(enforcementSeconds + 2);
     expect(api.drcPreference).toBe(0);
@@ -324,7 +384,7 @@ describe("player", () => {
     createControl(false, false, 2);
     play();
     expect(api.playbackRate).toBe(2);
-    play(enforcementSeconds + 1);
+    playFor(enforcementSeconds + 1);
     api.playbackRate = 1;
     play(enforcementSeconds + 2);
     expect(api.playbackRate).toBe(1);
