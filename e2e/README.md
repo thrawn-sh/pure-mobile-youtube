@@ -146,6 +146,9 @@ Not covered:
   method it relies on is checked, not a run with 1.5× or 2× selected.
 - **Quality on Wi-Fi**: `navigator.connection` exists in Firefox for Android
   only, so the desktop Firefox here always takes the mobile data path.
+- **Player settings opened by the user**: the extension stops enforcing for
+  that video once `.player-settings-icon` or `ytm-closed-captioning-button`
+  is tapped; seen on the live site, covered by unit tests only.
 - **App banners** (`ytm-watch-metadata-app-promo-renderer`,
   `ytm-mealbar.mealbar-promo-renderer`, from the AdGuard and uBlock Origin
   lists): not shown to the browser of the scripts.

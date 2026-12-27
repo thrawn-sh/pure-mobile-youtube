@@ -230,6 +230,37 @@ describe("player", () => {
     expect(api.captionsModuleLoaded).toBe(false);
   });
 
+  it("leaves the player alone once the user opens its settings", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(false, false, 2);
+    play();
+    expect(api.playbackRate).toBe(2);
+    document.querySelector<HTMLElement>(".player-settings-icon")?.click(); // the user
+    api.playbackRate = 1; // picked in the settings
+    play(1);
+    expect(api.playbackRate).toBe(1);
+  });
+
+  it("leaves subtitles alone once the user taps the subtitles button", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(true, false);
+    document.querySelector<HTMLElement>("ytm-closed-captioning-button")?.click(); // the user
+    play();
+    expect(api.captionsModuleLoaded).toBe(true);
+  });
+
+  it("enforces the settings again for the next video after the user opened the settings", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(true, false);
+    document.querySelector<HTMLElement>(".player-settings-icon")?.click(); // the user
+    history.pushState(null, "", "/watch?v=next");
+    play();
+    expect(api.captionsModuleLoaded).toBe(false);
+  });
+
   it("does nothing while the settings are off", () => {
     const api = new PlayerApiFake();
     attachPlayer(api);

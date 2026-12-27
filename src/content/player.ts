@@ -52,6 +52,11 @@ export interface PlayerOptions {
 // change them afterwards.
 export const enforcementSeconds = 5;
 
+// The player's settings (quality, speed, audio track, subtitles) and its
+// subtitles button. Once the user taps one of them, the user decides for the
+// rest of that video, even within its first seconds.
+export const playerSettingsSelector = ".player-settings-icon, ytm-closed-captioning-button";
+
 function playerApi(video: HTMLVideoElement): PlayerApi | undefined {
   const player = video.closest(".html5-video-player");
   const api = player?.wrappedJSObject;
@@ -221,6 +226,8 @@ export class PlayerControl {
   };
   #enforcedVideo: string | undefined;
   #enforcementEnded = false;
+  // A video in which the user opened the player settings themselves.
+  #userChoiceVideo: string | undefined;
 
   constructor() {
     // Media events do not bubble, but they pass the document while capturing.
@@ -232,6 +239,16 @@ export class PlayerControl {
     for (const type of ["loadeddata", "playing", "timeupdate"]) {
       document.addEventListener(type, onMediaEvent, { capture: true });
     }
+    document.addEventListener(
+      "click",
+      (event) => {
+        if (event.target instanceof Element && event.target.closest(playerSettingsSelector) !== null) {
+          const video = document.querySelector<HTMLVideoElement>(".html5-video-player video");
+          this.#userChoiceVideo = loadedVideoId(video === null ? undefined : playerApi(video));
+        }
+      },
+      { capture: true },
+    );
   }
 
   setOptions(options: PlayerOptions): void {
@@ -245,7 +262,7 @@ export class PlayerControl {
       this.#enforcedVideo = videoId;
       this.#enforcementEnded = false;
     }
-    if (this.#enforcementEnded) {
+    if (this.#enforcementEnded || videoId === this.#userChoiceVideo) {
       return;
     }
     // Ads play in the same video element before the video; the first seconds
