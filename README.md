@@ -65,6 +65,11 @@ Firefox for Android, then pass `--android-device=<id>` (from `adb devices`).
   stylesheet and the attributes on `<html>` of the previous version next to
   those of the new one until they are reloaded. Something the previous
   version hid and the new one shows stays hidden in such a tab.
+- **Stable volume** is the player's own setting, which it keeps in the
+  page's storage (`yt-player-drc-pref`). The extension switches it on while
+  a video starts; switching the extension's setting off leaves the player's
+  setting as it is. Stable volume stays on until it is switched off in the
+  player's settings.
 
 ## Layout
 

@@ -132,7 +132,7 @@ export const settingDefinitions = [
     section: "player",
     key: "stable-volume",
     label: "Stable volume",
-    description: "Evens out quiet and loud passages, where the video offers it.",
+    description: "Evens out quiet and loud passages, where the video offers it. Switched off here, it stays as last set in the player's settings.",
     defaultValue: true,
   },
   {
