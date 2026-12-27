@@ -22,6 +22,18 @@ try {
   check("search: videos visible", (await visibleCount("ytm-video-with-context-renderer")) > 0);
   check("navigation: Shorts tab hidden", (await visibleCount("ytm-pivot-bar-item-renderer:has(.pivot-shorts)")) === 0);
 
+  // a Short from the search results opens in the normal player
+  const shortPath = await page.evaluate(() => document.querySelector('a[href^="/shorts/"]')?.getAttribute("href") ?? null);
+  if (shortPath === null) {
+    check("shorts: open as normal videos", false, "no Short in the search results");
+  } else {
+    const shortId = shortPath.split("/")[2]?.slice(0, 11);
+    await page.goto(`${origin}${shortPath}`, { waitUntil: "load", timeout: 60000 });
+    await wait(3000);
+    const landed = page.url().replace(origin, "");
+    check("shorts: open as normal videos", landed === `/watch?v=${shortId}`, landed.replace(shortId, "<id>"));
+  }
+
   // stable volume switched off as the player's own menu stores it, so that
   // the check can tell the extension from YouTube's default (on)
   await page.evaluate(() => {

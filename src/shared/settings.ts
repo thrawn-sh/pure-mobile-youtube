@@ -89,6 +89,14 @@ export const settingDefinitions = [
   },
   {
     kind: "switch",
+    section: "distractions",
+    key: "shorts-as-videos",
+    label: "Shorts as normal videos",
+    description: "A Short opens in the normal player, without swiping on to the next one.",
+    defaultValue: true,
+  },
+  {
+    kind: "switch",
     section: "player",
     key: "disable-captions",
     label: "No subtitles",

@@ -18,12 +18,13 @@ export function pageType(pathname: string): PageType {
 // m.youtube.com navigates without page loads. The content script cannot see
 // the page's history calls, so it compares the location whenever the DOM
 // changes, which every navigation does.
-export function trackPage(): void {
+export function trackPage(onNavigate?: (pathname: string) => void): void {
   let currentPath: string | undefined;
   const check = (): void => {
     if (location.pathname !== currentPath) {
       currentPath = location.pathname;
       document.documentElement.setAttribute(pageAttributeName, pageType(currentPath));
+      onNavigate?.(currentPath);
     }
   };
   check();

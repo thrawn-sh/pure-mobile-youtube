@@ -23,6 +23,7 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
   "disable-captions": [],
   "original-audio": [],
   "stable-volume": [],
+  "shorts-as-videos": [],
   "hide-shorts": [
     // the Shorts tab in the navigation bar at the bottom
     { selector: "ytm-pivot-bar-item-renderer:has(.pivot-shorts)" },

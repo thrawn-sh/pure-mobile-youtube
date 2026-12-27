@@ -56,7 +56,9 @@ Both scripts start the same way (`session.mjs`):
    visible.
 3. `https://m.youtube.com/results?search_query=katzen`, wait 4 s: checks
    that the Shorts (`ytm-shorts-lockup-view-model`) and the Shorts tab of the
-   navigation bar are hidden and the videos visible.
+   navigation bar are hidden and the videos visible. Opens the first Short
+   of the results (`/shorts/<id>`), wait 3 s, and checks that the page is
+   `/watch?v=<id>`.
 4. Stores stable volume as switched off (`yt-player-drc-pref` = 0 in
    `localStorage`, as the player's menu does), then
    `https://m.youtube.com/watch?v=dQw4w9WgXcQ`, wait 5 s, stop if the player
@@ -110,6 +112,7 @@ commenters, no channel handles and no video ids remain.
 | Search: Shorts hidden | pass | fail, 40 visible |
 | Search: videos visible | pass | pass |
 | Navigation: Shorts tab hidden | pass | fail |
+| Shorts: open as normal videos | pass | fail, stays on `/shorts/<id>` |
 | Watch: subtitles off | pass | fail, `de-DE` switched on |
 | Watch: autoplay off | pass | fail, `aria-pressed=true` |
 | Watch: stable volume on | pass | fail, stays 0 |
