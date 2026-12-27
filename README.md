@@ -59,6 +59,13 @@ npm run start:android   # Firefox for Android via adb, see web-ext docs
 For Android, enable USB debugging on the device and remote debugging in
 Firefox for Android, then pass `--android-device=<id>` (from `adb devices`).
 
+## Known limitations
+
+- **After an update of the extension**, tabs that were open keep the
+  stylesheet and the attributes on `<html>` of the previous version next to
+  those of the new one until they are reloaded. Something the previous
+  version hid and the new one shows stays hidden in such a tab.
+
 ## Layout
 
 - `src/content/` content script on m.youtube.com
