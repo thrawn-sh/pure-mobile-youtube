@@ -12,6 +12,7 @@ mise install          # node, betterleaks, git hooks
 mise run install      # npm dependencies from package-lock.json
 mise run build        # bundle into dist/
 mise run lint         # tsc type check and web-ext lint
+mise run test         # unit tests against DOM fixtures
 mise run package      # zip in artifacts/
 ```
 
@@ -30,6 +31,8 @@ Firefox for Android, then pass `--android-device=<id>` (from `adb devices`).
 - `src/content/` content script on m.youtube.com
 - `src/options/` options page
 - `src/shared/` settings shared by both
+- `tests/` vitest unit tests (happy-dom) with a fake of the WebExtension API
+- `tests/fixtures/` DOM excerpts of m.youtube.com for the tests
 - `static/` manifest, HTML and CSS, copied to `dist/` unchanged
 - `scripts/build.mjs` esbuild bundling, not minified (readable for the
   addons.mozilla.org source review)

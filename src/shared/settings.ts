@@ -12,18 +12,20 @@ export const settingDefinitions: readonly SettingDefinition[] = [];
 export type SettingKey = string;
 export type Settings = Record<SettingKey, boolean>;
 
-function defaultSettings(): Settings {
+function defaultSettings(definitions: readonly SettingDefinition[]): Settings {
   const settings: Settings = {};
-  for (const definition of settingDefinitions) {
+  for (const definition of definitions) {
     settings[definition.key] = definition.defaultValue;
   }
   return settings;
 }
 
-export async function loadSettings(): Promise<Settings> {
+export async function loadSettings(
+  definitions: readonly SettingDefinition[] = settingDefinitions,
+): Promise<Settings> {
   const stored = await browser.storage.local.get(null);
-  const settings = defaultSettings();
-  for (const definition of settingDefinitions) {
+  const settings = defaultSettings(definitions);
+  for (const definition of definitions) {
     const value = stored[definition.key];
     if (typeof value === "boolean") {
       settings[definition.key] = value;
@@ -36,10 +38,13 @@ export async function saveSetting(key: SettingKey, value: boolean): Promise<void
   await browser.storage.local.set({ [key]: value });
 }
 
-export function onSettingsChanged(listener: (settings: Settings) => void): void {
+export function onSettingsChanged(
+  listener: (settings: Settings) => void,
+  definitions: readonly SettingDefinition[] = settingDefinitions,
+): void {
   browser.storage.onChanged.addListener((_changes, area) => {
     if (area === "local") {
-      void loadSettings().then(listener);
+      void loadSettings(definitions).then(listener);
     }
   });
 }
