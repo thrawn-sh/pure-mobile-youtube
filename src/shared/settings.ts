@@ -222,6 +222,10 @@ export function watchSettings<D extends SettingDefinition>(
   });
 }
 
+export function defaultSettings(): Settings {
+  return settingsFrom(settingDefinitions, {});
+}
+
 export function loadSettings(): Promise<Settings> {
   return readSettings(settingDefinitions);
 }

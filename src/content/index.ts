@@ -1,4 +1,4 @@
-import { loadSettings, onSettingsChanged, settingDefinitions, type Settings } from "../shared/settings";
+import { defaultSettings, loadSettings, onSettingsChanged, settingDefinitions, type Settings } from "../shared/settings";
 import { AutoplayBlocker } from "./autoplay";
 import { PlayerControl } from "./player";
 import { attributeName, hiddenElementsStyleSheet } from "./hidden-elements";
@@ -46,6 +46,11 @@ export function start(): void {
     shortsRedirect: new ShortsRedirect(),
   };
   installStyleSheet();
+  // Until the stored settings arrive, the page is hidden as by default, so
+  // that the feed and the like do not show for a moment. The controls wait
+  // for the stored settings: a Short is not redirected nor the autoplay
+  // switched off against the user's choice.
+  applySettings(defaultSettings());
   trackPage((pathname) => controls.shortsRedirect.check(pathname));
   void loadSettings().then((settings) => applySettings(settings, controls));
   onSettingsChanged((settings) => applySettings(settings, controls));
