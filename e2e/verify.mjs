@@ -72,6 +72,7 @@ try {
     await page.evaluate(() => scrollTo(0, 0));
     await page.screenshot({ path: process.env.E2E_SCREENSHOT });
   }
+  check("watch: open app button hidden", (await visibleCount(".mobile-topbar-header-sign-in-button")) === 0);
   check("watch: video metadata visible", (await visibleCount("ytm-slim-video-metadata-section-renderer")) > 0);
 
   // the speed setting defaults to 1x and then changes nothing; this checks

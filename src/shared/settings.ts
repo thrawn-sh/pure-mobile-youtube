@@ -97,6 +97,14 @@ export const settingDefinitions = [
   },
   {
     kind: "switch",
+    section: "distractions",
+    key: "hide-app-promos",
+    label: "Hide app promotions",
+    description: "No “Open app” button and no banners for the YouTube app.",
+    defaultValue: true,
+  },
+  {
+    kind: "switch",
     section: "player",
     key: "disable-captions",
     label: "No subtitles",

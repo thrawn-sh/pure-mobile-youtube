@@ -73,7 +73,7 @@ Both scripts start the same way (`session.mjs`):
    (`getDrcUserPreference()` is 1), the comments box
    (`yt-video-metadata-carousel-view-model`), like, dislike and subscribe in
    the action bar below the video, and that share stays visible (the action
-   buttons at opacity 1), related videos, the
+   buttons at opacity 1), the "App öffnen" button in the top bar, related videos, the
    comments teaser and the video metadata. Sets the speed to 1.5 with
    the player's `setPlaybackRate()` and reads it back from the player and the
    `<video>` element, then sets it back to 1. Reads the quality
@@ -121,6 +121,7 @@ commenters, no channel handles and no video ids remain.
 | Watch: comments box hidden | pass | fail |
 | Watch: like, dislike, subscribe hidden | pass | fail |
 | Watch: share button visible | pass | pass |
+| Watch: open app button hidden | pass | fail |
 | Watch: video metadata visible | pass | pass |
 | Player: `setPlaybackRate` sets the speed | pass | pass |
 | Watch: quality 144p on mobile data | pass | fail, `medium` (360p) |
@@ -143,6 +144,9 @@ Not covered:
   method it relies on is checked, not a run with 1.5× or 2× selected.
 - **Quality on Wi-Fi**: `navigator.connection` exists in Firefox for Android
   only, so the desktop Firefox here always takes the mobile data path.
+- **App banners** (`ytm-watch-metadata-app-promo-renderer`,
+  `ytm-mealbar.mealbar-promo-renderer`, from the AdGuard and uBlock Origin
+  lists): not shown to the browser of the scripts.
 - **Shorts on the channel home and in the home feed** (`ytm-reel-shelf-renderer`,
   `ytm-rich-section-renderer`): seen on the channel home by hand, not
   checked by the script; the home feed without login is empty.

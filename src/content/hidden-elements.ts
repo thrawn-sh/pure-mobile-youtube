@@ -24,6 +24,16 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
   "original-audio": [],
   "stable-volume": [],
   "shorts-as-videos": [],
+  "hide-app-promos": [
+    // "App öffnen" in the top bar, where a logged out user would otherwise
+    // find nothing; hidden only while it links to the app
+    { selector: '.mobile-topbar-header-sign-in-button:has(a[href^="intent:"])' },
+    // banners for the app below the video and at the bottom of the page;
+    // from the AdGuard and uBlock Origin lists, not seen on the live site
+    // without login
+    { selector: "ytm-watch-metadata-app-promo-renderer" },
+    { selector: "ytm-mealbar.mealbar-promo-renderer" },
+  ],
   "hide-shorts": [
     // the Shorts tab in the navigation bar at the bottom
     { selector: "ytm-pivot-bar-item-renderer:has(.pivot-shorts)" },
