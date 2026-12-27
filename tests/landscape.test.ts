@@ -25,10 +25,19 @@ describe("video only when sideways", () => {
     enable("landscape-video-only");
     const style = getComputedStyle(playerContainer());
     expect(style.position).toBe("fixed");
-    expect(style.zIndex).toBe("2147483647");
+    expect(style.zIndex).toBe("2147483646");
     expect(getComputedStyle(document.body).overflow).toBe("hidden");
     // the player leaves the video's container at height 0
     expect(getComputedStyle(document.querySelector(".html5-video-container") as Element).height).toBe("100%");
+  });
+
+  it("opens the player's menus above the video in landscape", () => {
+    setViewport(landscape);
+    loadFixture("watch.html", "/watch?v=video");
+    enable("landscape-video-only");
+    const sheet = document.querySelector("bottom-sheet-container") as Element;
+    const sheetLayer = Number(getComputedStyle(sheet).zIndex);
+    expect(sheetLayer).toBeGreaterThan(Number(getComputedStyle(playerContainer()).zIndex));
   });
 
   it("keeps the normal layout in portrait", () => {

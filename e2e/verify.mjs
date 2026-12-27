@@ -137,6 +137,22 @@ try {
     video !== null && video.width > 0 && video.height > 0 && video.x >= 0 && video.y >= 0 && video.x + video.width <= viewport.width && video.y + video.height <= viewport.height && (video.width === viewport.width || video.height === viewport.height);
   check("sideways: player covers the screen", fills && sideways.covered, JSON.stringify(container));
   check("sideways: whole video visible, as large as fits", videoFits, JSON.stringify(video));
+  // the player's menu opens in a bottom sheet outside the player container
+  await page.mouse.click(Math.round(viewport.width / 2), Math.round(viewport.height / 4));
+  await wait(700);
+  await page.evaluate(() => document.querySelector(".player-settings-icon")?.click());
+  await wait(1500);
+  const menu = await page.evaluate(() => {
+    const sheet = document.querySelector("bottom-sheet-container bottom-sheet-layout div, bottom-sheet-container .ytSpecBottomSheetLayoutHost");
+    const box = sheet?.getBoundingClientRect();
+    if (!box?.width) {
+      return { onTop: false, detail: "menu did not open" };
+    }
+    const top = document.elementFromPoint(box.x + box.width / 2, box.y + 30);
+    return { onTop: top?.closest("bottom-sheet-container") !== null, detail: top?.tagName.toLowerCase() ?? "nothing" };
+  });
+  check("sideways: player menu above the video", menu.onTop, menu.detail);
+  await page.keyboard.press("Escape");
   await page.setViewport(mobileViewport);
   await wait(1500);
 

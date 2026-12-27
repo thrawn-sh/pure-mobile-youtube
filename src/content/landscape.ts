@@ -24,8 +24,13 @@ export function landscapeStyleSheet(): string {
     width: auto !important;
     height: auto !important;
     margin: 0 !important;
-    z-index: 2147483647 !important;
+    z-index: 2147483646 !important;
     background: #000 !important;
+  }
+  /* the player's menus (quality, speed, subtitles) open in a bottom sheet
+     outside the player container, which has to stay above it */
+  ${scope} bottom-sheet-container {
+    z-index: 2147483647 !important;
   }
   ${scope} #player-container-id #player,
   ${scope} #player-container-id .html5-video-player,

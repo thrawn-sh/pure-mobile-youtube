@@ -85,7 +85,8 @@ Both scripts start the same way (`session.mjs`):
 7. Turns the viewport sideways (915 × 412), waits 2 s and checks
    that the player container covers the whole screen (`elementFromPoint` in
    all four corners) and that the video is fully visible and as large as
-   fits; then turns it back.
+   fits; taps the video, opens the player's settings and checks that the
+   menu is on top (`elementFromPoint`); then turns it back.
 8. Seeks to 2 s before the end, waits 20 s and checks that the page is still
    on the test video.
 
@@ -136,6 +137,7 @@ commenters, no channel handles and no video ids remain.
 | Watch: quality 144p on mobile data | pass | fail, `medium` (360p) |
 | Sideways: player covers the screen | pass | fail |
 | Sideways: whole video visible, as large as fits | pass | fail, cut off at the bottom |
+| Sideways: player menu above the video | pass | pass |
 | Watch: no next video after the end | pass | fail, next video opened |
 
 Not covered:
@@ -175,7 +177,9 @@ Not covered:
   `<body>`) over the page; the video is sized by `.html5-video-container`,
   which the player leaves at height 0, so that container needs a size too.
   The player's controls live in the same container and work across the
-  screen.
+  screen. Its menus (quality, speed, subtitles) do not: they open in
+  `bottom-sheet-container` under `ytm-app`, which the extension lifts above
+  the fixed player.
 - With autoplay on, the end of a video shows a countdown
   (`player-endscreen`, `[data-has-timer-countdown="true"]`) and the next
   video starts after about 10 s. A click on its cross
