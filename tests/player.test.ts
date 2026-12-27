@@ -118,6 +118,19 @@ describe("player", () => {
     expect(switched).toBe(false);
   });
 
+  it("waits for the ads before the video to end", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(true, false);
+    const player = document.querySelector(".html5-video-player");
+    player?.classList.add("ad-showing");
+    play(enforcementSeconds + 10);
+    expect(api.captionsModuleLoaded).toBe(true);
+    player?.classList.remove("ad-showing");
+    play(0);
+    expect(api.captionsModuleLoaded).toBe(false);
+  });
+
   it("leaves subtitles and audio alone after the first seconds", () => {
     const api = new PlayerApiFake();
     attachPlayer(api);

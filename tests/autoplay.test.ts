@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { AutoplayBlocker, autoplayToggleSelector } from "../src/content/autoplay";
+import { AutoplayBlocker, autoplayToggleSelector, maximumClicksPerVideo } from "../src/content/autoplay";
 import { loadFixture } from "./content-helpers";
 
-const toggleSelector = "button.ytm-autonav-toggle-button-container";
+const toggleSelector = "player-autonav-toggle button";
 
 function toggle(): HTMLButtonElement {
   const element = document.querySelector<HTMLButtonElement>(toggleSelector);
@@ -56,20 +56,44 @@ describe("autoplay", () => {
 
   it("switches off a toggle that appears later", async () => {
     const button = toggle();
-    button.remove();
+    const host = button.parentElement as HTMLElement;
+    host.remove();
     createBlocker().setEnabled(true);
     const clicks = countClicksOn(button);
-    document.body.append(button);
+    document.body.append(host);
     await observerRound();
     expect(clicks()).toBe(1);
+  });
+
+  it("switches autoplay off again when the player turns it back on", async () => {
+    const clicks = countClicks();
+    createBlocker().setEnabled(true);
+    toggle().setAttribute("aria-pressed", "true");
+    await observerRound();
+    expect(clicks()).toBe(2);
+    expect(toggle().getAttribute("aria-pressed")).toBe("false");
   });
 
   it("respects the user switching autoplay back on for the same video", async () => {
     const clicks = countClicks();
     createBlocker().setEnabled(true);
-    toggle().setAttribute("aria-pressed", "true");
+    toggle().click(); // the user
     await observerRound();
-    expect(clicks()).toBe(1);
+    expect(clicks()).toBe(2);
+    expect(toggle().getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("gives up on a player that keeps switching autoplay back on", async () => {
+    let clicks = 0;
+    toggle().addEventListener("click", () => {
+      clicks += 1;
+    });
+    createBlocker().setEnabled(true);
+    for (let round = 0; round < maximumClicksPerVideo + 3; round += 1) {
+      toggle().setAttribute("aria-pressed", "true");
+      await observerRound();
+    }
+    expect(clicks).toBe(maximumClicksPerVideo);
   });
 
   it("switches autoplay off again for the next video", async () => {

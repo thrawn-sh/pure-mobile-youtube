@@ -132,6 +132,11 @@ export class PlayerControl {
     if (this.#enforcementEnded) {
       return;
     }
+    // Ads play in the same video element before the video; the first seconds
+    // that count are those of the video itself.
+    if (video.closest(".html5-video-player")?.classList.contains("ad-showing") === true) {
+      return;
+    }
     if (video.currentTime > enforcementSeconds) {
       this.#enforcementEnded = true;
       return;

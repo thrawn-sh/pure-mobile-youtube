@@ -28,13 +28,11 @@ export const hiddenElements: Record<SettingKey, readonly HiddenElement[]> = {
   "disable-captions": [],
   "original-audio": [],
   "hide-comments": [
-    // watch page: comments teaser below the video and its section
-    { selector: 'ytm-item-section-renderer[section-identifier="comments-entry-point"]' },
-    { selector: "ytm-comments-entry-point-header-renderer" },
-    { selector: "ytm-comments-entry-point-teaser-renderer" },
+    // watch page: comments teaser in the carousel below the video
+    { selector: "yt-carousel-item-view-model:has(> yt-comment-teaser-carousel-item-view-model)" },
+    { selector: "comments-entry-point-teaser-view-model" },
     // the comments panel that opens over the video
-    { selector: 'ytm-engagement-panel-section-list-renderer[panel-target-id="engagement-panel-comments-section"]' },
-    { selector: "ytm-comment-section-renderer" },
+    { selector: "ytm-engagement-panel-section-list-renderer.engagement-panel-comments-section" },
   ],
 };
 

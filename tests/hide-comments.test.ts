@@ -14,6 +14,7 @@ describe("hide comments", () => {
 
   it("keeps the rest of the watch page visible", () => {
     enable("hide-comments");
+    expect(isHidden("#other-carousel-item")).toBe(false);
     expect(isHidden("#metadata")).toBe(false);
     expect(isHidden("#related")).toBe(false);
   });
