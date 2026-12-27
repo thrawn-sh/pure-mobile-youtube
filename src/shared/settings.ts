@@ -6,6 +6,8 @@ export interface SettingDefinition<Key extends string = string> {
 
 // The order here is the order on the options page.
 export const settingDefinitions = [
+  { key: "disable-autoplay", label: "No autoplay of the next video", defaultValue: true },
+  { key: "hide-recommendations", label: "Hide recommendations", defaultValue: true },
   { key: "hide-comments", label: "Hide comments", defaultValue: true },
 ] as const satisfies readonly SettingDefinition[];
 

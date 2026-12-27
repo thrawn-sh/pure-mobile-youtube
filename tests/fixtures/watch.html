@@ -2,6 +2,15 @@
      capture from a device; replace with a real excerpt (see README.md). -->
 <ytm-app>
   <ytm-watch>
+    <ytm-player>
+      <div class="html5-video-player">
+        <video></video>
+        <div class="ytp-pause-overlay"></div>
+        <div class="ytp-ce-element"></div>
+        <div class="html5-endscreen"></div>
+      </div>
+      <button class="ytm-autonav-toggle-button-container" aria-pressed="true"></button>
+    </ytm-player>
     <ytm-slim-video-metadata-section-renderer id="metadata"></ytm-slim-video-metadata-section-renderer>
     <ytm-item-section-renderer section-identifier="comments-entry-point">
       <ytm-comments-entry-point-header-renderer>
