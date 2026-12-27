@@ -12,6 +12,8 @@ class PlayerApiFake {
   captionsModuleLoaded = true;
   audioTrack: Track;
   readonly audioTracks: readonly Track[] = [{ id: "en.4" }, { id: "de.10" }];
+  playbackRate = 1;
+  playbackRateChanges = 0;
 
   constructor(audioTrackId = "de.10") {
     this.audioTrack = this.audioTracks.find((track) => track.id === audioTrackId) ?? { id: audioTrackId };
@@ -38,6 +40,13 @@ class PlayerApiFake {
   }
   setAudioTrack(track: Track): void {
     this.audioTrack = track;
+  }
+  getPlaybackRate(): number {
+    return this.playbackRate;
+  }
+  setPlaybackRate(rate: number): void {
+    this.playbackRate = rate;
+    this.playbackRateChanges += 1;
   }
   getPlayerResponse(): object {
     return {
@@ -76,14 +85,14 @@ function play(at = 0): void {
 describe("player", () => {
   // Every PlayerControl listens on the document; the tests use one at a time.
   let control: PlayerControl | undefined;
-  const createControl = (disableCaptions: boolean, originalAudio: boolean): void => {
+  const createControl = (disableCaptions: boolean, originalAudio: boolean, playbackSpeed = 1): void => {
     control = new PlayerControl();
-    control.setOptions({ disableCaptions, originalAudio });
+    control.setOptions({ disableCaptions, originalAudio, playbackSpeed });
   };
 
   beforeEach(() => loadFixture("watch.html", "/watch?v=abc"));
   afterEach(() => {
-    control?.setOptions({ disableCaptions: false, originalAudio: false });
+    control?.setOptions({ disableCaptions: false, originalAudio: false, playbackSpeed: 1 });
     control = undefined;
   });
 
@@ -158,6 +167,51 @@ describe("player", () => {
     play();
     expect(api.captionsModuleLoaded).toBe(true);
     expect(api.audioTrack.id).toBe("de.10");
+  });
+
+  it("sets the playback speed when a video starts", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(false, false, 1.5);
+    play();
+    expect(api.playbackRate).toBe(1.5);
+  });
+
+  it("does not touch a speed that already matches", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(false, false, 1);
+    play();
+    play(1);
+    expect(api.playbackRateChanges).toBe(0);
+  });
+
+  it("leaves a speed the user picks after the first seconds alone", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(false, false, 2);
+    play();
+    expect(api.playbackRate).toBe(2);
+    play(enforcementSeconds + 1);
+    api.playbackRate = 1;
+    play(enforcementSeconds + 2);
+    expect(api.playbackRate).toBe(1);
+  });
+
+  it("keeps ads at their speed", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(false, false, 2);
+    document.querySelector(".html5-video-player")?.classList.add("ad-showing");
+    play();
+    expect(api.playbackRate).toBe(1);
+  });
+
+  it("sets the speed on the video element where the player lacks the method", () => {
+    attachPlayer({});
+    createControl(false, false, 1.5);
+    play();
+    expect(video().playbackRate).toBe(1.5);
   });
 
   it("survives a player without these methods", () => {

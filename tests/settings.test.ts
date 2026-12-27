@@ -1,29 +1,40 @@
 import { describe, expect, it } from "vitest";
 import { readSettings, saveSetting, watchSettings, type SettingDefinition } from "../src/shared/settings";
 
-const definitions: readonly SettingDefinition[] = [
-  { key: "first", label: "First", defaultValue: true },
-  { key: "second", label: "Second", defaultValue: false },
-];
+const definitions = [
+  { kind: "switch", key: "first", label: "First", defaultValue: true },
+  { kind: "switch", key: "second", label: "Second", defaultValue: false },
+  {
+    kind: "choice",
+    key: "speed",
+    label: "Speed",
+    choices: [
+      { value: 1, label: "1×" },
+      { value: 2, label: "2×" },
+    ],
+    defaultValue: 1,
+  },
+] as const satisfies readonly SettingDefinition[];
 
 describe("settings", () => {
   it("uses the defaults when nothing is stored", async () => {
-    expect(await readSettings(definitions)).toEqual({ first: true, second: false });
+    expect(await readSettings(definitions)).toEqual({ first: true, second: false, speed: 1 });
   });
 
   it("prefers stored values over the defaults", async () => {
     await saveSetting("second", true);
-    expect(await readSettings(definitions)).toEqual({ first: true, second: true });
+    await saveSetting("speed", 2);
+    expect(await readSettings(definitions)).toEqual({ first: true, second: true, speed: 2 });
   });
 
-  it("ignores stored values that are not booleans or not defined", async () => {
-    await browser.storage.local.set({ first: "no", unknown: true });
-    expect(await readSettings(definitions)).toEqual({ first: true, second: false });
+  it("ignores stored values of the wrong type, outside the choices or not defined", async () => {
+    await browser.storage.local.set({ first: "no", speed: 3, unknown: true });
+    expect(await readSettings(definitions)).toEqual({ first: true, second: false, speed: 1 });
   });
 
   it("notifies listeners with the full settings after a change", async () => {
-    const received = new Promise<Record<string, boolean>>((resolve) => watchSettings(definitions, resolve));
+    const received = new Promise<object>((resolve) => watchSettings(definitions, resolve));
     await saveSetting("first", false);
-    expect(await received).toEqual({ first: false, second: false });
+    expect(await received).toEqual({ first: false, second: false, speed: 1 });
   });
 });

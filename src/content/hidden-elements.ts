@@ -1,4 +1,4 @@
-import type { SettingKey } from "../shared/settings";
+import type { SwitchSettingKey } from "../shared/settings";
 import { pageAttributeName, type PageType } from "./page";
 
 interface HiddenElement {
@@ -11,7 +11,7 @@ interface HiddenElement {
 // Elements of m.youtube.com hidden per setting. The fixtures in
 // tests/fixtures/ are captures of the live site; capture them again and
 // check the selectors when YouTube changes its markup.
-export const hiddenElements: Record<SettingKey, readonly HiddenElement[]> = {
+export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> = {
   "disable-autoplay": [],
   "hide-recommendations": [
     // home feed
@@ -31,7 +31,7 @@ export const hiddenElements: Record<SettingKey, readonly HiddenElement[]> = {
   ],
 };
 
-export function attributeName(key: SettingKey): string {
+export function attributeName(key: SwitchSettingKey): string {
   return `data-pure-mobile-youtube-${key}`;
 }
 
@@ -40,7 +40,7 @@ export function attributeName(key: SettingKey): string {
 // navigating needs no new style sheet.
 export function hiddenElementsStyleSheet(): string {
   const rules: string[] = [];
-  for (const [key, elements] of Object.entries(hiddenElements) as [SettingKey, readonly HiddenElement[]][]) {
+  for (const [key, elements] of Object.entries(hiddenElements) as [SwitchSettingKey, readonly HiddenElement[]][]) {
     if (elements.length === 0) {
       continue;
     }

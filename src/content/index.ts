@@ -1,4 +1,4 @@
-import { loadSettings, onSettingsChanged, type SettingKey, type Settings } from "../shared/settings";
+import { loadSettings, onSettingsChanged, settingDefinitions, type Settings } from "../shared/settings";
 import { AutoplayBlocker } from "./autoplay";
 import { PlayerControl } from "./player";
 import { attributeName, hiddenElementsStyleSheet } from "./hidden-elements";
@@ -19,13 +19,16 @@ export interface Controls {
 }
 
 export function applySettings(settings: Settings, controls?: Controls): void {
-  for (const [key, enabled] of Object.entries(settings) as [SettingKey, boolean][]) {
-    document.documentElement.toggleAttribute(attributeName(key), enabled);
+  for (const definition of settingDefinitions) {
+    if (definition.kind === "switch") {
+      document.documentElement.toggleAttribute(attributeName(definition.key), settings[definition.key]);
+    }
   }
   controls?.autoplayBlocker.setEnabled(settings["disable-autoplay"]);
   controls?.playerControl.setOptions({
     disableCaptions: settings["disable-captions"],
     originalAudio: settings["original-audio"],
+    playbackSpeed: settings["playback-speed"],
   });
 }
 

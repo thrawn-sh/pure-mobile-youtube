@@ -28,6 +28,20 @@ try {
   check("watch: comments teaser hidden", (await visibleCount("comments-entry-point-teaser-view-model")) === 0);
   check("watch: video metadata visible", (await visibleCount("ytm-slim-video-metadata-section-renderer")) > 0);
 
+  // the speed setting defaults to 1x and then changes nothing; this checks
+  // that the player method it relies on works on m.youtube.com
+  const speed = await page.evaluate(async () => {
+    const player = document.querySelector(".html5-video-player");
+    const video = document.querySelector("video");
+    if (typeof player.setPlaybackRate !== "function") return "missing";
+    player.setPlaybackRate(1.5);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const result = `player ${player.getPlaybackRate()}, video ${video.playbackRate}`;
+    player.setPlaybackRate(1);
+    return result;
+  });
+  check("player: setPlaybackRate sets the speed", speed === "player 1.5, video 1.5", speed);
+
   // end of the video: without autoplay the page stays on this video
   await page.evaluate(() => {
     const video = document.querySelector("video");

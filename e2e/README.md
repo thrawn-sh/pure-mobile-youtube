@@ -62,7 +62,9 @@ Both scripts start the same way (`session.mjs`):
    past 3 s, then 4 s more.
 5. Checks subtitles (`getOption("captions", "track")`), the autoplay switch
    (`player-autonav-toggle button[aria-pressed]`), related videos, the
-   comments teaser and the video metadata.
+   comments teaser and the video metadata. Sets the speed to 1.5 with
+   the player's `setPlaybackRate()` and reads it back from the player and the
+   `<video>` element, then sets it back to 1.
 6. Seeks to 2 s before the end, waits 20 s and checks that the page is still
    on the test video.
 
@@ -92,6 +94,7 @@ commenters, no channel handles and no video ids remain.
 | Watch: related videos hidden | pass | fail |
 | Watch: comments teaser hidden | pass | fail |
 | Watch: video metadata visible | pass | pass |
+| Player: `setPlaybackRate` sets the speed | pass | pass |
 | Watch: no next video after the end | pass | fail, next video opened |
 
 Not covered:
@@ -101,6 +104,9 @@ Not covered:
   (eight videos from a search for "MrBeast"). The player methods the
   extension uses (`getAudioTrack`, `setAudioTrack`, `getAvailableAudioTracks`,
   `getPlayerResponse`) exist on m.youtube.com.
+- **Playback speed through the extension**: the setting defaults to 1×, and
+  the scripts cannot change the extension's storage, so only the player
+  method it relies on is checked, not a run with 1.5× or 2× selected.
 - **Shorts**: the home page without login had no Shorts links to follow.
 - **End screen suggestions**: m.youtube.com shows none at the end of a video
   with autoplay off; the desktop player's classes (`.html5-endscreen`,

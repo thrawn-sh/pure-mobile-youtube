@@ -22,18 +22,21 @@ interface PlayerApi {
   getAvailableAudioTracks?(): readonly AudioTrack[];
   getAudioTrack?(): AudioTrack | undefined;
   setAudioTrack?(track: AudioTrack): void;
+  getPlaybackRate?(): unknown;
+  setPlaybackRate?(rate: number): void;
   getPlayerResponse?(): { readonly streamingData?: { readonly adaptiveFormats?: readonly AdaptiveFormat[] } } | undefined;
 }
 
 export interface PlayerOptions {
   readonly disableCaptions: boolean;
   readonly originalAudio: boolean;
+  readonly playbackSpeed: number;
 }
 
-// The player picks subtitles and the audio track while a video starts and
-// may load them a moment later. The settings are enforced during the first
-// seconds of each video only, so the user can still switch subtitles or the
-// audio track on afterwards.
+// The player picks subtitles, the audio track and the speed while a video
+// starts and may load them a moment later. The settings are enforced during
+// the first seconds of each video only, so the user can still change them
+// afterwards.
 export const enforcementSeconds = 5;
 
 function playerApi(video: HTMLVideoElement): PlayerApi | undefined {
@@ -102,8 +105,24 @@ export function switchToOriginalAudio(api: PlayerApi): void {
   });
 }
 
+// Through the player, so that its speed menu shows the speed; directly on
+// the video element where the player lacks the method.
+export function setPlaybackSpeed(api: PlayerApi, video: HTMLVideoElement, speed: number): void {
+  guarded(() => {
+    if (api.setPlaybackRate === undefined) {
+      if (video.playbackRate !== speed) {
+        video.playbackRate = speed;
+      }
+      return;
+    }
+    if (api.getPlaybackRate?.() !== speed) {
+      api.setPlaybackRate(speed);
+    }
+  });
+}
+
 export class PlayerControl {
-  #options: PlayerOptions = { disableCaptions: false, originalAudio: false };
+  #options: PlayerOptions = { disableCaptions: false, originalAudio: false, playbackSpeed: 1 };
   #enforcedVideo: string | undefined;
   #enforcementEnded = false;
 
@@ -151,5 +170,6 @@ export class PlayerControl {
     if (this.#options.originalAudio) {
       switchToOriginalAudio(api);
     }
+    setPlaybackSpeed(api, video, this.#options.playbackSpeed);
   }
 }
