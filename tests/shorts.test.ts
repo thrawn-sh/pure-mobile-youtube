@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { guardMilliseconds, ShortsRedirect, watchUrlOfShort } from "../src/content/shorts";
+import { guardMilliseconds, maximumAttempts, retryMilliseconds, ShortsRedirect, watchUrlOfShort } from "../src/content/shorts";
 
 describe("watchUrlOfShort", () => {
   it("turns the address of a Short into the address of the normal player", () => {
@@ -39,16 +39,37 @@ describe("ShortsRedirect", () => {
     expect(visited).toEqual(["/watch?v=abcdefghijk"]);
   });
 
-  it("does not redirect the same Short twice in a row", () => {
+  it("tries again when the page stays on the Short", () => {
     vi.useFakeTimers();
+    history.replaceState(null, "", "/shorts/abcdefghijk");
     const shorts = redirect();
     shorts.setEnabled(true);
-    shorts.check("/shorts/abcdefghijk");
-    shorts.check("/shorts/abcdefghijk");
     expect(visited).toHaveLength(1);
+    vi.advanceTimersByTime(retryMilliseconds);
+    expect(visited).toHaveLength(2);
+  });
+
+  it("does not try again once the page has left the Short", () => {
+    vi.useFakeTimers();
+    history.replaceState(null, "", "/shorts/abcdefghijk");
+    const shorts = redirect();
+    shorts.setEnabled(true);
+    history.replaceState(null, "", "/watch?v=abcdefghijk");
+    vi.advanceTimersByTime(retryMilliseconds);
+    expect(visited).toHaveLength(1);
+  });
+
+  it("gives up on a Short after a few attempts, so that nothing loops", () => {
+    vi.useFakeTimers();
+    history.replaceState(null, "", "/shorts/abcdefghijk");
+    const shorts = redirect();
+    shorts.setEnabled(true);
+    vi.advanceTimersByTime(retryMilliseconds * maximumAttempts);
+    shorts.check("/shorts/abcdefghijk");
+    expect(visited).toHaveLength(maximumAttempts);
     vi.advanceTimersByTime(guardMilliseconds);
     shorts.check("/shorts/abcdefghijk");
-    expect(visited).toHaveLength(2);
+    expect(visited).toHaveLength(maximumAttempts + 1);
   });
 
   it("does nothing while disabled", () => {

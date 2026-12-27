@@ -4,28 +4,44 @@
 
 const shortPath = /^\/shorts\/([A-Za-z0-9_-]{11})(?:[/?#]|$)/;
 
-// Where the redirect was last made, so that a page that sends the watch
-// address back to the Short (for whatever reason) cannot cause a loop.
+// The redirects made recently, so that a page that sends the watch address
+// back to the Short (for whatever reason) cannot cause a loop: at most a few
+// attempts per Short within the guard time.
 const guardKey = "pure-mobile-youtube-short-redirect";
 export const guardMilliseconds = 10_000;
+export const maximumAttempts = 3;
+
+// A redirect made while the page still loads did not always take place on
+// the live site: the page stayed on the Short. If it is still there after
+// this time, the redirect is tried again. A redirect that takes place loads
+// a new page, which ends the timer.
+export const retryMilliseconds = 3_000;
 
 export function watchUrlOfShort(pathname: string): string | undefined {
   const id = shortPath.exec(pathname)?.[1];
   return id === undefined ? undefined : `/watch?v=${id}`;
 }
 
-function redirectedRecently(url: string, now: number): boolean {
+interface Attempts {
+  readonly url: string;
+  readonly times: readonly number[];
+}
+
+function recentAttempts(url: string, now: number): number[] {
   try {
-    const last = JSON.parse(sessionStorage.getItem(guardKey) ?? "null") as { url?: unknown; time?: unknown } | null;
-    return last?.url === url && typeof last.time === "number" && now - last.time < guardMilliseconds;
+    const stored = JSON.parse(sessionStorage.getItem(guardKey) ?? "null") as Partial<Attempts> | null;
+    if (stored?.url !== url || !Array.isArray(stored.times)) {
+      return [];
+    }
+    return stored.times.filter((time): time is number => typeof time === "number" && now - time < guardMilliseconds);
   } catch {
-    return false;
+    return [];
   }
 }
 
-function rememberRedirect(url: string, now: number): void {
+function rememberAttempts(attempts: Attempts): void {
   try {
-    sessionStorage.setItem(guardKey, JSON.stringify({ url, time: now }));
+    sessionStorage.setItem(guardKey, JSON.stringify(attempts));
   } catch {
     // without storage there is no guard, but the redirect still works
   }
@@ -51,11 +67,20 @@ export class ShortsRedirect {
       return;
     }
     const url = watchUrlOfShort(pathname);
-    const now = Date.now();
-    if (url === undefined || redirectedRecently(url, now)) {
+    if (url === undefined) {
       return;
     }
-    rememberRedirect(url, now);
+    const now = Date.now();
+    const times = recentAttempts(url, now);
+    if (times.length >= maximumAttempts) {
+      return;
+    }
+    rememberAttempts({ url, times: [...times, now] });
     this.#navigate(url);
+    setTimeout(() => {
+      if (location.pathname === pathname) {
+        this.check(pathname);
+      }
+    }, retryMilliseconds);
   }
 }
