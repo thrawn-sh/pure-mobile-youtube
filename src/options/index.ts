@@ -12,7 +12,7 @@ async function renderSettings(): Promise<void> {
     text.textContent = definition.label;
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
-    checkbox.checked = settings[definition.key] ?? definition.defaultValue;
+    checkbox.checked = settings[definition.key];
     checkbox.addEventListener("change", () => {
       void saveSetting(definition.key, checkbox.checked);
     });

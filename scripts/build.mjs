@@ -13,7 +13,7 @@ await cp("static", outputDirectory, { recursive: true });
 
 const options = {
   entryPoints: {
-    content: "src/content/index.ts",
+    content: "src/content/main.ts",
     options: "src/options/index.ts",
   },
   outdir: outputDirectory,
