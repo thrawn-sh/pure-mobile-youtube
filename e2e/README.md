@@ -64,7 +64,9 @@ Both scripts start the same way (`session.mjs`):
    (`player-autonav-toggle button[aria-pressed]`), related videos, the
    comments teaser and the video metadata. Sets the speed to 1.5 with
    the player's `setPlaybackRate()` and reads it back from the player and the
-   `<video>` element, then sets it back to 1.
+   `<video>` element, then sets it back to 1. Reads the quality
+   (`getPlaybackQuality()`): Firefox for desktop has no `navigator.connection`,
+   so the extension uses the quality for mobile data, 144p (`tiny`) by default.
 6. Seeks to 2 s before the end, waits 20 s and checks that the page is still
    on the test video.
 
@@ -95,6 +97,7 @@ commenters, no channel handles and no video ids remain.
 | Watch: comments teaser hidden | pass | fail |
 | Watch: video metadata visible | pass | pass |
 | Player: `setPlaybackRate` sets the speed | pass | pass |
+| Watch: quality 144p on mobile data | pass | fail, `medium` (360p) |
 | Watch: no next video after the end | pass | fail, next video opened |
 
 Not covered:
@@ -107,6 +110,8 @@ Not covered:
 - **Playback speed through the extension**: the setting defaults to 1×, and
   the scripts cannot change the extension's storage, so only the player
   method it relies on is checked, not a run with 1.5× or 2× selected.
+- **Quality on Wi-Fi**: `navigator.connection` exists in Firefox for Android
+  only, so the desktop Firefox here always takes the mobile data path.
 - **Shorts**: the home page without login had no Shorts links to follow.
 - **End screen suggestions**: m.youtube.com shows none at the end of a video
   with autoplay off; the desktop player's classes (`.html5-endscreen`,

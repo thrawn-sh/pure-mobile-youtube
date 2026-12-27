@@ -1,3 +1,6 @@
+import { qualityChoices, type Quality } from "../shared/settings";
+import { networkKind } from "./network";
+
 // Controls the player of m.youtube.com through the methods the page attaches
 // to the player element. These methods are internal to YouTube and not
 // documented, so every call is guarded: a missing method leaves the video as
@@ -22,6 +25,10 @@ interface PlayerApi {
   getAvailableAudioTracks?(): readonly AudioTrack[];
   getAudioTrack?(): AudioTrack | undefined;
   setAudioTrack?(track: AudioTrack): void;
+  getAvailableQualityLevels?(): readonly unknown[];
+  getPlaybackQuality?(): unknown;
+  setPlaybackQualityRange?(minimum: string, maximum: string): void;
+  setPlaybackQuality?(quality: string): void;
   getPlaybackRate?(): unknown;
   setPlaybackRate?(rate: number): void;
   getPlayerResponse?(): { readonly streamingData?: { readonly adaptiveFormats?: readonly AdaptiveFormat[] } } | undefined;
@@ -31,12 +38,14 @@ export interface PlayerOptions {
   readonly disableCaptions: boolean;
   readonly originalAudio: boolean;
   readonly playbackSpeed: number;
+  readonly qualityOnWifi: Quality;
+  readonly qualityOnCellular: Quality;
 }
 
-// The player picks subtitles, the audio track and the speed while a video
-// starts and may load them a moment later. The settings are enforced during
-// the first seconds of each video only, so the user can still change them
-// afterwards.
+// The player picks subtitles, the audio track, the speed and the quality
+// while a video starts and may load them a moment later. The settings are
+// enforced during the first seconds of each video only, so the user can still
+// change them afterwards.
 export const enforcementSeconds = 5;
 
 function playerApi(video: HTMLVideoElement): PlayerApi | undefined {
@@ -105,6 +114,52 @@ export function switchToOriginalAudio(api: PlayerApi): void {
   });
 }
 
+// The highest quality the video offers up to the wanted one, or its lowest
+// when it offers nothing that low. "auto" leaves the choice to the player.
+export function pickQuality(wanted: Quality, available: readonly string[]): string | undefined {
+  if (wanted === "auto") {
+    return undefined;
+  }
+  const ranks = qualityChoices.map((choice) => choice.value as string);
+  const wantedRank = ranks.indexOf(wanted);
+  let best: string | undefined;
+  let lowest: string | undefined;
+  for (const quality of available) {
+    const rank = ranks.indexOf(quality);
+    if (rank <= 0) {
+      continue; // "auto" or a name this extension does not know
+    }
+    if (lowest === undefined || rank < ranks.indexOf(lowest)) {
+      lowest = quality;
+    }
+    if (rank <= wantedRank && (best === undefined || rank > ranks.indexOf(best))) {
+      best = quality;
+    }
+  }
+  return best ?? lowest;
+}
+
+export function setQuality(api: PlayerApi, wanted: Quality): void {
+  guarded(() => {
+    // a plain loop over the page's array, see switchToOriginalAudio
+    const available: string[] = [];
+    for (const quality of api.getAvailableQualityLevels?.() ?? []) {
+      if (typeof quality === "string") {
+        available.push(quality);
+      }
+    }
+    const quality = pickQuality(wanted, available);
+    if (quality === undefined || api.getPlaybackQuality?.() === quality) {
+      return;
+    }
+    if (api.setPlaybackQualityRange !== undefined) {
+      api.setPlaybackQualityRange(quality, quality);
+    } else {
+      api.setPlaybackQuality?.(quality);
+    }
+  });
+}
+
 // Through the player, so that its speed menu shows the speed; directly on
 // the video element where the player lacks the method.
 export function setPlaybackSpeed(api: PlayerApi, video: HTMLVideoElement, speed: number): void {
@@ -122,7 +177,13 @@ export function setPlaybackSpeed(api: PlayerApi, video: HTMLVideoElement, speed:
 }
 
 export class PlayerControl {
-  #options: PlayerOptions = { disableCaptions: false, originalAudio: false, playbackSpeed: 1 };
+  #options: PlayerOptions = {
+    disableCaptions: false,
+    originalAudio: false,
+    playbackSpeed: 1,
+    qualityOnWifi: "auto",
+    qualityOnCellular: "auto",
+  };
   #enforcedVideo: string | undefined;
   #enforcementEnded = false;
 
@@ -171,5 +232,6 @@ export class PlayerControl {
       switchToOriginalAudio(api);
     }
     setPlaybackSpeed(api, video, this.#options.playbackSpeed);
+    setQuality(api, networkKind() === "wifi" ? this.#options.qualityOnWifi : this.#options.qualityOnCellular);
   }
 }

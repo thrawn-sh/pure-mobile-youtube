@@ -16,17 +16,22 @@ function switchControl(definition: SwitchSettingDefinition, value: boolean): HTM
   return checkbox;
 }
 
-function choiceControl(definition: ChoiceSettingDefinition, value: number): HTMLElement {
+function choiceControl(definition: ChoiceSettingDefinition, value: number | string): HTMLElement {
   const select = document.createElement("select");
-  for (const choice of definition.choices) {
+  // The options carry the index of the choice, so that numbers and texts
+  // come back with their type.
+  definition.choices.forEach((choice, index) => {
     const option = document.createElement("option");
-    option.value = String(choice.value);
+    option.value = String(index);
     option.textContent = choice.label;
     option.selected = choice.value === value;
     select.append(option);
-  }
+  });
   select.addEventListener("change", () => {
-    void saveSetting(definition.key, Number(select.value));
+    const choice = definition.choices[Number(select.value)];
+    if (choice !== undefined) {
+      void saveSetting(definition.key, choice.value);
+    }
   });
   return select;
 }

@@ -29,6 +29,8 @@ export function applySettings(settings: Settings, controls?: Controls): void {
     disableCaptions: settings["disable-captions"],
     originalAudio: settings["original-audio"],
     playbackSpeed: settings["playback-speed"],
+    qualityOnWifi: settings["quality-wifi"],
+    qualityOnCellular: settings["quality-cellular"],
   });
 }
 

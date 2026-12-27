@@ -6,7 +6,7 @@ export interface SwitchSettingDefinition<Key extends string = string> {
 }
 
 export interface Choice {
-  readonly value: number;
+  readonly value: number | string;
   readonly label: string;
 }
 
@@ -15,10 +15,24 @@ export interface ChoiceSettingDefinition<Key extends string = string> {
   readonly key: Key;
   readonly label: string;
   readonly choices: readonly Choice[];
-  readonly defaultValue: number;
+  readonly defaultValue: number | string;
 }
 
 export type SettingDefinition<Key extends string = string> = SwitchSettingDefinition<Key> | ChoiceSettingDefinition<Key>;
+
+// The values are the quality names of the YouTube player, lowest first;
+// "auto" leaves the choice to the player.
+export const qualityChoices = [
+  { value: "auto", label: "Auto" },
+  { value: "tiny", label: "144p" },
+  { value: "small", label: "240p" },
+  { value: "medium", label: "360p" },
+  { value: "large", label: "480p" },
+  { value: "hd720", label: "720p" },
+  { value: "hd1080", label: "1080p" },
+] as const satisfies readonly Choice[];
+
+export type Quality = (typeof qualityChoices)[number]["value"];
 
 // The order here is the order on the options page.
 export const settingDefinitions = [
@@ -37,6 +51,20 @@ export const settingDefinitions = [
       { value: 2, label: "2×" },
     ],
     defaultValue: 1,
+  },
+  {
+    kind: "choice",
+    key: "quality-wifi",
+    label: "Quality on Wi-Fi",
+    choices: qualityChoices,
+    defaultValue: "hd720",
+  },
+  {
+    kind: "choice",
+    key: "quality-cellular",
+    label: "Quality on mobile data",
+    choices: qualityChoices,
+    defaultValue: "tiny",
   },
 ] as const satisfies readonly SettingDefinition[];
 
@@ -84,6 +112,6 @@ export function onSettingsChanged(listener: (settings: Settings) => void): void 
   watchSettings(settingDefinitions, listener);
 }
 
-export async function saveSetting(key: string, value: boolean | number): Promise<void> {
+export async function saveSetting(key: string, value: boolean | number | string): Promise<void> {
   await browser.storage.local.set({ [key]: value });
 }

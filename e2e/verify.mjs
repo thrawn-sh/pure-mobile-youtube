@@ -42,6 +42,14 @@ try {
   });
   check("player: setPlaybackRate sets the speed", speed === "player 1.5, video 1.5", speed);
 
+  // Firefox for desktop has no navigator.connection, so the extension uses
+  // the quality for mobile data, 144p by default
+  const quality = await page.evaluate(() => {
+    const player = document.querySelector(".html5-video-player");
+    return { current: player.getPlaybackQuality?.(), available: [...(player.getAvailableQualityLevels?.() ?? [])].join(","), connection: "connection" in navigator };
+  });
+  check("watch: quality 144p on mobile data", quality.current === "tiny", `${quality.current} of ${quality.available}, navigator.connection ${quality.connection}`);
+
   // end of the video: without autoplay the page stays on this video
   await page.evaluate(() => {
     const video = document.querySelector("video");

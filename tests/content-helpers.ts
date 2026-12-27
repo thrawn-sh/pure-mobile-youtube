@@ -12,7 +12,7 @@ export function loadFixture(name: string, path: string): void {
 
 // All switches off except the given ones, choices at their defaults.
 export function settingsWith(...enabled: SwitchSettingKey[]): Settings {
-  const settings: Record<string, boolean | number> = {};
+  const settings: Record<string, boolean | number | string> = {};
   for (const definition of settingDefinitions) {
     settings[definition.key] = definition.kind === "switch" ? enabled.includes(definition.key) : definition.defaultValue;
   }
