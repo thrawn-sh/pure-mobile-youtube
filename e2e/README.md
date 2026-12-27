@@ -82,7 +82,7 @@ Both scripts start the same way (`session.mjs`):
    `<video>` element, then sets it back to 1. Reads the quality
    (`getPlaybackQuality()`): Firefox for desktop has no `navigator.connection`,
    so the extension uses the quality for mobile data, 144p (`tiny`) by default.
-7. Waits 6 s, turns the viewport sideways (915 × 412), waits 2 s and checks
+7. Turns the viewport sideways (915 × 412), waits 2 s and checks
    that the player container covers the whole screen (`elementFromPoint` in
    all four corners) and that the video is fully visible and as large as
    fits; then turns it back.
@@ -176,10 +176,6 @@ Not covered:
   which the player leaves at height 0, so that container needs a size too.
   The player's controls live in the same container and work across the
   screen.
-- Firefox grants the extension's fullscreen request only within about 5 s
-  of a tap. Every `page.evaluate` of Puppeteer counts as one, and the
-  headless Firefox then loses the page in fullscreen, so `verify.mjs` waits
-  before turning the viewport.
 - With autoplay on, the end of a video shows a countdown
   (`player-endscreen`, `[data-has-timer-countdown="true"]`) and the next
   video starts after about 10 s. A click on its cross

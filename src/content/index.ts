@@ -2,7 +2,7 @@ import { loadSettings, onSettingsChanged, settingDefinitions, type Settings } fr
 import { AutoplayBlocker } from "./autoplay";
 import { PlayerControl } from "./player";
 import { attributeName, hiddenElementsStyleSheet } from "./hidden-elements";
-import { LandscapeFullscreen, landscapeStyleSheet } from "./landscape";
+import { landscapeStyleSheet } from "./landscape";
 import { trackPage } from "./page";
 import { ShortsRedirect } from "./shorts";
 
@@ -19,7 +19,6 @@ export interface Controls {
   readonly autoplayBlocker: AutoplayBlocker;
   readonly playerControl: PlayerControl;
   readonly shortsRedirect: ShortsRedirect;
-  readonly landscapeFullscreen: LandscapeFullscreen;
 }
 
 export function applySettings(settings: Settings, controls?: Controls): void {
@@ -30,7 +29,6 @@ export function applySettings(settings: Settings, controls?: Controls): void {
   }
   controls?.autoplayBlocker.setEnabled(settings["disable-autoplay"]);
   controls?.shortsRedirect.setEnabled(settings["shorts-as-videos"]);
-  controls?.landscapeFullscreen.setEnabled(settings["landscape-video-only"]);
   controls?.playerControl.setOptions({
     disableCaptions: settings["disable-captions"],
     originalAudio: settings["original-audio"],
@@ -46,13 +44,9 @@ export function start(): void {
     autoplayBlocker: new AutoplayBlocker(),
     playerControl: new PlayerControl(),
     shortsRedirect: new ShortsRedirect(),
-    landscapeFullscreen: new LandscapeFullscreen(),
   };
   installStyleSheet();
-  trackPage((pathname) => {
-    controls.shortsRedirect.check(pathname);
-    controls.landscapeFullscreen.check();
-  });
+  trackPage((pathname) => controls.shortsRedirect.check(pathname));
   void loadSettings().then((settings) => applySettings(settings, controls));
   onSettingsChanged((settings) => applySettings(settings, controls));
 }

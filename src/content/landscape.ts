@@ -6,6 +6,8 @@ import { pageAttributeName } from "./page";
 // the video keeps its aspect ratio inside it and black fills the rest. The
 // video is sized by its container, which the player leaves at height 0.
 // The player's own controls live inside the container and stay usable.
+// Real fullscreen, without the browser's toolbar, is left to the player's
+// fullscreen button: Firefox grants it to a page only right after a tap.
 
 const landscapeQuery = "(orientation: landscape)";
 
@@ -42,46 +44,4 @@ export function landscapeStyleSheet(): string {
     object-fit: contain !important;
   }
 }`;
-}
-
-// Real fullscreen also hides the browser's toolbar and the system bars.
-// Firefox grants it only right after a tap, and turning the phone is none;
-// with full-screen-api.allow-trusted-requests-only = false in about:config
-// it is granted all the same. Without it the request fails quietly and the
-// page-filling layout above remains.
-export class LandscapeFullscreen {
-  #enabled = false;
-  #requested = false;
-  readonly #landscape = matchMedia(landscapeQuery);
-
-  constructor() {
-    this.#landscape.addEventListener("change", () => this.check());
-  }
-
-  setEnabled(enabled: boolean): void {
-    this.#enabled = enabled;
-    this.check();
-  }
-
-  check(): void {
-    const onWatchPage = document.documentElement.getAttribute(pageAttributeName) === "watch";
-    if (this.#enabled && onWatchPage && this.#landscape.matches) {
-      // not over a fullscreen the user started with the player's button
-      if (!document.fullscreenElement && !this.#requested) {
-        this.#requested = true;
-        document.documentElement.requestFullscreen().catch(() => {
-          // denied without a tap; the layout fills the page instead
-        });
-      }
-      return;
-    }
-    if (this.#requested) {
-      this.#requested = false;
-      if (document.fullscreenElement === document.documentElement) {
-        void document.exitFullscreen().catch(() => {
-          // already left, e.g. with the back button
-        });
-      }
-    }
-  }
 }

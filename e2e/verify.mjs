@@ -112,13 +112,7 @@ try {
   });
   check("watch: quality 144p on mobile data", quality.current === "tiny", `${quality.current} of ${quality.available}, navigator.connection ${quality.connection}`);
 
-  // turned sideways: the video fills the screen, nothing else shows. Every
-  // page.evaluate counts as a tap, after which Firefox grants the
-  // extension's fullscreen request, and the headless Firefox loses the page
-  // in fullscreen. The wait lets that activation run out (5 s), as on a
-  // phone that is turned without a tap just before, where the request is
-  // denied and the layout fills the page instead.
-  await wait(6000);
+  // turned sideways: the video fills the screen, nothing else shows
   await page.setViewport({ width: mobileViewport.height, height: mobileViewport.width });
   await wait(2000);
   const sideways = await page.evaluate(() => {
