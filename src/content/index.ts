@@ -1,5 +1,6 @@
 import { loadSettings, onSettingsChanged, type SettingKey, type Settings } from "../shared/settings";
 import { AutoplayBlocker } from "./autoplay";
+import { PlayerControl } from "./player";
 import { attributeName, hiddenElementsStyleSheet } from "./hidden-elements";
 import { trackPage } from "./page";
 
@@ -12,17 +13,26 @@ export function installStyleSheet(): void {
   document.documentElement.append(style);
 }
 
-export function applySettings(settings: Settings, autoplayBlocker?: AutoplayBlocker): void {
+export interface Controls {
+  readonly autoplayBlocker: AutoplayBlocker;
+  readonly playerControl: PlayerControl;
+}
+
+export function applySettings(settings: Settings, controls?: Controls): void {
   for (const [key, enabled] of Object.entries(settings) as [SettingKey, boolean][]) {
     document.documentElement.toggleAttribute(attributeName(key), enabled);
   }
-  autoplayBlocker?.setEnabled(settings["disable-autoplay"]);
+  controls?.autoplayBlocker.setEnabled(settings["disable-autoplay"]);
+  controls?.playerControl.setOptions({
+    disableCaptions: settings["disable-captions"],
+    originalAudio: settings["original-audio"],
+  });
 }
 
 export function start(): void {
-  const autoplayBlocker = new AutoplayBlocker();
+  const controls: Controls = { autoplayBlocker: new AutoplayBlocker(), playerControl: new PlayerControl() };
   installStyleSheet();
   trackPage();
-  void loadSettings().then((settings) => applySettings(settings, autoplayBlocker));
-  onSettingsChanged((settings) => applySettings(settings, autoplayBlocker));
+  void loadSettings().then((settings) => applySettings(settings, controls));
+  onSettingsChanged((settings) => applySettings(settings, controls));
 }

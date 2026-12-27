@@ -25,6 +25,8 @@ export const hiddenElements: Record<SettingKey, readonly HiddenElement[]> = {
     { selector: ".ytp-ce-element" },
     { selector: ".ytp-pause-overlay" },
   ],
+  "disable-captions": [],
+  "original-audio": [],
   "hide-comments": [
     // watch page: comments teaser below the video and its section
     { selector: 'ytm-item-section-renderer[section-identifier="comments-entry-point"]' },

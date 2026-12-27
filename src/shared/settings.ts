@@ -9,6 +9,8 @@ export const settingDefinitions = [
   { key: "disable-autoplay", label: "No autoplay of the next video", defaultValue: true },
   { key: "hide-recommendations", label: "Hide recommendations", defaultValue: true },
   { key: "hide-comments", label: "Hide comments", defaultValue: true },
+  { key: "disable-captions", label: "No subtitles", defaultValue: true },
+  { key: "original-audio", label: "Original audio instead of automatic dubbing", defaultValue: true },
 ] as const satisfies readonly SettingDefinition[];
 
 export type SettingKey = (typeof settingDefinitions)[number]["key"];

@@ -1,0 +1,166 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { enforcementSeconds, PlayerControl } from "../src/content/player";
+import { loadFixture } from "./content-helpers";
+
+interface Track {
+  readonly id: string;
+}
+
+// Stands in for the methods YouTube attaches to the player element.
+class PlayerApiFake {
+  captionTrack: object = { languageCode: "de", kind: "asr" };
+  captionsModuleLoaded = true;
+  audioTrack: Track;
+  readonly audioTracks: readonly Track[] = [{ id: "en.4" }, { id: "de.10" }];
+
+  constructor(audioTrackId = "de.10") {
+    this.audioTrack = this.audioTracks.find((track) => track.id === audioTrackId) ?? { id: audioTrackId };
+  }
+
+  getOption(module: string, option: string): unknown {
+    return module === "captions" && option === "track" ? this.captionTrack : undefined;
+  }
+  setOption(module: string, option: string, value: object): void {
+    if (module === "captions" && option === "track") {
+      this.captionTrack = value;
+    }
+  }
+  unloadModule(module: string): void {
+    if (module === "captions") {
+      this.captionsModuleLoaded = false;
+    }
+  }
+  getAvailableAudioTracks(): readonly Track[] {
+    return this.audioTracks;
+  }
+  getAudioTrack(): Track {
+    return this.audioTrack;
+  }
+  setAudioTrack(track: Track): void {
+    this.audioTrack = track;
+  }
+  getPlayerResponse(): object {
+    return {
+      streamingData: {
+        adaptiveFormats: [
+          { mimeType: "video/mp4" },
+          { audioTrack: { id: "de.10", displayName: "German (dubbed)", audioIsDefault: false } },
+          { audioTrack: { id: "en.4", displayName: "English original", audioIsDefault: true } },
+        ],
+      },
+    };
+  }
+}
+
+function video(): HTMLVideoElement {
+  const element = document.querySelector("video");
+  if (element === null) {
+    throw new Error("fixture has no video");
+  }
+  return element;
+}
+
+function attachPlayer(api: object): void {
+  const player = document.querySelector(".html5-video-player");
+  if (player === null) {
+    throw new Error("fixture has no player");
+  }
+  Object.defineProperty(player, "wrappedJSObject", { value: api, configurable: true });
+}
+
+function play(at = 0): void {
+  Object.defineProperty(video(), "currentTime", { value: at, configurable: true });
+  video().dispatchEvent(new Event("playing"));
+}
+
+describe("player", () => {
+  // Every PlayerControl listens on the document; the tests use one at a time.
+  let control: PlayerControl | undefined;
+  const createControl = (disableCaptions: boolean, originalAudio: boolean): void => {
+    control = new PlayerControl();
+    control.setOptions({ disableCaptions, originalAudio });
+  };
+
+  beforeEach(() => loadFixture("watch.html", "/watch?v=abc"));
+  afterEach(() => {
+    control?.setOptions({ disableCaptions: false, originalAudio: false });
+    control = undefined;
+  });
+
+  it("switches subtitles off when a video starts", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(true, false);
+    play();
+    expect(api.captionTrack).toEqual({});
+    expect(api.captionsModuleLoaded).toBe(false);
+    expect(api.audioTrack.id).toBe("de.10");
+  });
+
+  it("switches from the dubbed to the original audio track", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(false, true);
+    play();
+    expect(api.audioTrack.id).toBe("en.4");
+    expect(api.captionsModuleLoaded).toBe(true);
+  });
+
+  it("leaves a video that already plays the original audio alone", () => {
+    const api = new PlayerApiFake("en.4");
+    let switched = false;
+    api.setAudioTrack = () => {
+      switched = true;
+    };
+    attachPlayer(api);
+    createControl(false, true);
+    play();
+    expect(switched).toBe(false);
+  });
+
+  it("leaves subtitles and audio alone after the first seconds", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(true, true);
+    play(enforcementSeconds + 1);
+    play(0);
+    expect(api.captionsModuleLoaded).toBe(true);
+    expect(api.audioTrack.id).toBe("de.10");
+  });
+
+  it("enforces the settings again for the next video", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(true, false);
+    play(enforcementSeconds + 1);
+    history.pushState(null, "", "/watch?v=next");
+    play(0);
+    expect(api.captionsModuleLoaded).toBe(false);
+  });
+
+  it("does nothing while the settings are off", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(false, false);
+    play();
+    expect(api.captionsModuleLoaded).toBe(true);
+    expect(api.audioTrack.id).toBe("de.10");
+  });
+
+  it("survives a player without these methods", () => {
+    attachPlayer({});
+    createControl(true, true);
+    expect(() => play()).not.toThrow();
+  });
+
+  it("survives a player whose methods throw", () => {
+    const api = new PlayerApiFake();
+    api.getOption = () => {
+      throw new Error("changed");
+    };
+    attachPlayer(api);
+    createControl(true, true);
+    expect(() => play()).not.toThrow();
+    expect(api.audioTrack.id).toBe("en.4");
+  });
+});
