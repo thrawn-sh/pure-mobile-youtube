@@ -23,6 +23,13 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
   "disable-captions": [],
   "original-audio": [],
   "stable-volume": [],
+  "hide-like-subscribe": [
+    // watch page: the action bar below the video; the channel avatar, share
+    // and the overflow menu stay
+    { selector: "yt-compactify-video-action-bar-view-model like-button-view-model" },
+    { selector: "yt-compactify-video-action-bar-view-model dislike-button-view-model" },
+    { selector: "yt-compactify-video-action-bar-view-model yt-subscribe-button-view-model" },
+  ],
   "hide-comments": [
     // watch page: the box below the video with the number of comments
     // ("Kommentare 359") and the comments teaser in it
@@ -34,6 +41,14 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
   ],
 };
 
+// Elements that m.youtube.com keeps invisible because of what a setting
+// hides, shown again while the setting is on. The action bar below the video
+// stays at opacity 0 ("Unmeasured") until it has measured all its buttons,
+// which never happens once like and dislike have no size.
+export const revealedElements: Partial<Record<SwitchSettingKey, readonly HiddenElement[]>> = {
+  "hide-like-subscribe": [{ selector: "yt-compactify-video-action-bar-view-model .ytCompactifyVideoActionBarViewModelUnmeasured" }],
+};
+
 export function attributeName(key: SwitchSettingKey): string {
   return `data-pure-mobile-youtube-${key}`;
 }
@@ -41,9 +56,12 @@ export function attributeName(key: SwitchSettingKey): string {
 // One rule per setting, active only while <html> carries the attribute of
 // that setting (and of the page type, where given), so toggling a setting or
 // navigating needs no new style sheet.
-export function hiddenElementsStyleSheet(): string {
+function scopedRules(
+  elementsPerSetting: Partial<Record<SwitchSettingKey, readonly HiddenElement[]>>,
+  declarations: string,
+): string[] {
   const rules: string[] = [];
-  for (const [key, elements] of Object.entries(hiddenElements) as [SwitchSettingKey, readonly HiddenElement[]][]) {
+  for (const [key, elements] of Object.entries(elementsPerSetting) as [SwitchSettingKey, readonly HiddenElement[]][]) {
     if (elements.length === 0) {
       continue;
     }
@@ -51,7 +69,14 @@ export function hiddenElementsStyleSheet(): string {
       const pageCondition = element.page === undefined ? "" : `[${pageAttributeName}="${element.page}"]`;
       return `html[${attributeName(key)}]${pageCondition} ${element.selector}`;
     });
-    rules.push(`${scopedSelectors.join(",\n")} {\n  display: none !important;\n}`);
+    rules.push(`${scopedSelectors.join(",\n")} {\n  ${declarations}\n}`);
   }
-  return rules.join("\n\n");
+  return rules;
+}
+
+export function hiddenElementsStyleSheet(): string {
+  return [
+    ...scopedRules(hiddenElements, "display: none !important;"),
+    ...scopedRules(revealedElements, "opacity: 1 !important;\n  pointer-events: auto !important;"),
+  ].join("\n\n");
 }

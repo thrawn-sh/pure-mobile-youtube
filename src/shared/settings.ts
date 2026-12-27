@@ -73,6 +73,14 @@ export const settingDefinitions = [
   },
   {
     kind: "switch",
+    section: "distractions",
+    key: "hide-like-subscribe",
+    label: "Hide like and subscribe",
+    description: "No like, dislike or subscribe buttons below the video.",
+    defaultValue: true,
+  },
+  {
+    kind: "switch",
     section: "player",
     key: "disable-captions",
     label: "No subtitles",

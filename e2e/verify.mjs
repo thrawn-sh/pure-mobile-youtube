@@ -36,6 +36,23 @@ try {
   check("watch: related videos hidden", (await visibleCount('ytm-item-section-renderer[section-identifier="related-items"] ytm-video-with-context-renderer')) === 0);
   check("watch: comments teaser hidden", (await visibleCount("comments-entry-point-teaser-view-model")) === 0);
   check("watch: comments box hidden", (await visibleCount("yt-video-metadata-carousel-view-model")) === 0);
+  for (const button of ["like-button-view-model", "dislike-button-view-model", "yt-subscribe-button-view-model"]) {
+    check(`watch: ${button} hidden`, (await visibleCount(`yt-compactify-video-action-bar-view-model ${button}`)) === 0);
+  }
+  // the action bar hides its buttons with opacity until it has measured them
+  const actionButtonsOpacity = await page.evaluate(() => {
+    const buttons = document.querySelector(".ytCompactifyVideoActionBarViewModelActionButtons");
+    return buttons === null ? "missing" : getComputedStyle(buttons).opacity;
+  });
+  check(
+    "watch: share button visible",
+    (await visibleCount(".ytCompactifyVideoActionBarViewModelActionButtons > button-view-model")) > 0 && actionButtonsOpacity === "1",
+    `opacity ${actionButtonsOpacity}`,
+  );
+  if (process.env.E2E_SCREENSHOT) {
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.screenshot({ path: process.env.E2E_SCREENSHOT });
+  }
   check("watch: video metadata visible", (await visibleCount("ytm-slim-video-metadata-section-renderer")) > 0);
 
   // the speed setting defaults to 1x and then changes nothing; this checks

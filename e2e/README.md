@@ -65,7 +65,9 @@ Both scripts start the same way (`session.mjs`):
 5. Checks subtitles (`getOption("captions", "track")`), the autoplay switch
    (`player-autonav-toggle button[aria-pressed]`), stable volume
    (`getDrcUserPreference()` is 1), the comments box
-   (`yt-video-metadata-carousel-view-model`), related videos, the
+   (`yt-video-metadata-carousel-view-model`), like, dislike and subscribe in
+   the action bar below the video, and that share stays visible (the action
+   buttons at opacity 1), related videos, the
    comments teaser and the video metadata. Sets the speed to 1.5 with
    the player's `setPlaybackRate()` and reads it back from the player and the
    `<video>` element, then sets it back to 1. Reads the quality
@@ -101,6 +103,8 @@ commenters, no channel handles and no video ids remain.
 | Watch: related videos hidden | pass | fail |
 | Watch: comments teaser hidden | pass | fail |
 | Watch: comments box hidden | pass | fail |
+| Watch: like, dislike, subscribe hidden | pass | fail |
+| Watch: share button visible | pass | pass |
 | Watch: video metadata visible | pass | pass |
 | Player: `setPlaybackRate` sets the speed | pass | pass |
 | Watch: quality 144p on mobile data | pass | fail, `medium` (360p) |
@@ -133,6 +137,11 @@ Not covered:
 - The box with the number of comments below the video
   (`yt-video-metadata-carousel-view-model`) is the carousel around the
   comments teaser; hiding only the teaser left the box with its title.
+- The action bar below the video (`yt-compactify-video-action-bar-view-model`)
+  keeps its buttons at opacity 0 (`ytCompactifyVideoActionBarViewModelUnmeasured`)
+  until it has measured all of them. With like and dislike hidden it never
+  finishes, so share and the overflow menu stayed invisible; the extension
+  shows them again.
 - Stable volume is `setDrcUserPreference` / `getDrcUserPreference` on the
   player. Its menu passes the number 1 (on) or 0 (off), and the player
   treats anything but 1 as off, `true` included; nothing stored means on.
