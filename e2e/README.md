@@ -19,6 +19,7 @@ mise run e2e:setup                     # once: Firefox (and libraries, see below
 mise run e2e:verify                    # build, then check the extension
 mise run e2e:verify -- --without-extension   # the same checks against the plain site
 mise run e2e:capture                   # write tests/fixtures/*.html
+mise run e2e:capture -- --only=search.html   # write only the named fixtures
 ```
 
 `setup.sh` downloads the current Firefox release with `@puppeteer/browsers`.
@@ -80,15 +81,21 @@ Both scripts start the same way (`session.mjs`):
 
 2. Home page → `home.html`.
 3. Test video as in steps 3 and 4 above, paused → `watch.html`.
-4. Taps `comments-entry-point-teaser-view-model`, waits 4 s →
+4. Seeks to 1 s before the end with the player's `seekTo()` and plays until
+   the countdown to the next video shows → `watch-endscreen.html`, then
+   cancels the countdown.
+5. Taps `comments-entry-point-teaser-view-model`, waits 4 s →
    `watch-comments.html`.
-5. `https://m.youtube.com/@RickAstleyYT/videos`, wait 5 s → `channel.html`.
+6. `https://m.youtube.com/@RickAstleyYT/videos`, wait 5 s → `channel.html`.
+7. `https://m.youtube.com/results?search_query=katzen`, wait 4 s →
+   `search.html` (first page, with Shorts shelves).
 
 Each capture is `document.body` after rendering, reduced in `reduce()`:
 scripts, styles, `<meta>`, `<link>`, iframes, SVG paths, image URLs and
 inline styles are removed; every text and every `aria-label`, `title`, `alt`,
 `content` and `placeholder` becomes a placeholder; links keep their kind only
-(`/watch?v=video`, `/shorts/video`, `/@channel`, `#`). No names or texts of
+(`/watch?v=video`, `/shorts/video`, `/@channel`, `intent://app` for links
+that open the YouTube app, `#`). No names or texts of
 commenters, no channel handles and no video ids remain.
 
 ## Results on 2026-12-27

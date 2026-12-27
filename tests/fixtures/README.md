@@ -6,8 +6,11 @@ Reduced captures of the rendered DOM of m.youtube.com, written by
 - `home.html` home page, not logged in and without history, so the feed
   grid is empty
 - `watch.html` watch page after the ad, video paused
+- `watch-endscreen.html` watch page at the end of the video, with the
+  countdown to the next video (autoplay on)
 - `watch-comments.html` watch page with the comments panel open
 - `channel.html` channel page with the same grid as the home feed
+- `search.html` first page of search results, with Shorts shelves
 
 Which pages were loaded how, with which browser settings, and how the
 captures are reduced so that no personal data of commenters and no content
