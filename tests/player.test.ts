@@ -20,6 +20,8 @@ class PlayerApiFake {
   drcPreference: unknown = 0;
   drcPreferenceChanges = 0;
   qualityLevels: readonly string[] = ["hd1080", "hd720", "large", "medium", "small", "tiny", "auto"];
+  // the video the player has loaded, undefined where the player lacks the method
+  loadedVideo: string | undefined = undefined;
 
   constructor(audioTrackId = "de.10") {
     this.audioTrack = this.audioTracks.find((track) => track.id === audioTrackId) ?? { id: audioTrackId };
@@ -64,6 +66,9 @@ class PlayerApiFake {
   setPlaybackRate(rate: number): void {
     this.playbackRate = rate;
     this.playbackRateChanges += 1;
+  }
+  getVideoData(): object | undefined {
+    return this.loadedVideo === undefined ? undefined : { video_id: this.loadedVideo };
   }
   getDrcUserPreference(): unknown {
     return this.drcPreference;
@@ -203,6 +208,24 @@ describe("player", () => {
     createControl(true, false);
     play(enforcementSeconds + 1);
     history.pushState(null, "", "/watch?v=next");
+    play(0);
+    expect(api.captionsModuleLoaded).toBe(false);
+  });
+
+  it("follows the video the player has loaded, not the address", () => {
+    const api = new PlayerApiFake();
+    api.loadedVideo = "abc";
+    attachPlayer(api);
+    createControl(true, false);
+    play(enforcementSeconds + 60);
+    // the user opens the next video: the address changes first, the player
+    // still reports the time of the previous video
+    history.pushState(null, "", "/watch?v=next");
+    play(enforcementSeconds + 61);
+    // then the player loads the next video, with subtitles on
+    api.loadedVideo = "next";
+    api.captionTrack = { languageCode: "de", kind: "asr" };
+    api.captionsModuleLoaded = true;
     play(0);
     expect(api.captionsModuleLoaded).toBe(false);
   });

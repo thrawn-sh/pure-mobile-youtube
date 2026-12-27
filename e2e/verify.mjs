@@ -75,6 +75,10 @@ try {
   check("watch: open app button hidden", (await visibleCount(".mobile-topbar-header-sign-in-button")) === 0);
   check("watch: video metadata visible", (await visibleCount("ytm-slim-video-metadata-section-renderer")) > 0);
 
+  // the extension tells videos apart by the id the player reports
+  const loadedVideo = await page.evaluate(() => document.querySelector(".html5-video-player").getVideoData?.()?.video_id ?? "missing");
+  check("player: getVideoData reports the video", loadedVideo === testVideo, loadedVideo === testVideo ? "" : loadedVideo);
+
   // the speed setting defaults to 1x and then changes nothing; this checks
   // that the player method it relies on works on m.youtube.com
   const speed = await page.evaluate(async () => {

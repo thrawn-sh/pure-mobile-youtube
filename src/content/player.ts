@@ -32,6 +32,7 @@ interface PlayerApi {
   getPlaybackRate?(): unknown;
   setPlaybackRate?(rate: number): void;
   getPlayerResponse?(): { readonly streamingData?: { readonly adaptiveFormats?: readonly AdaptiveFormat[] } } | undefined;
+  getVideoData?(): { readonly video_id?: unknown } | undefined;
   getDrcUserPreference?(): unknown;
   setDrcUserPreference?(preference: number): void;
 }
@@ -59,6 +60,22 @@ function playerApi(video: HTMLVideoElement): PlayerApi | undefined {
 
 function currentVideoId(): string {
   return new URLSearchParams(location.search).get("v") ?? location.pathname;
+}
+
+// The video the player has loaded. The address changes as soon as the user
+// opens another video, while the player still reports the time of the
+// previous one for a moment; going by the address, that time would end the
+// first seconds of the new video before it starts.
+function loadedVideoId(api: PlayerApi | undefined): string {
+  try {
+    const id = api?.getVideoData?.()?.video_id;
+    if (typeof id === "string" && id !== "") {
+      return id;
+    }
+  } catch {
+    // the player changed; fall back to the address
+  }
+  return currentVideoId();
 }
 
 function guarded(action: () => void): void {
@@ -222,7 +239,8 @@ export class PlayerControl {
   }
 
   #enforce(video: HTMLVideoElement): void {
-    const videoId = currentVideoId();
+    const api = playerApi(video);
+    const videoId = loadedVideoId(api);
     if (videoId !== this.#enforcedVideo) {
       this.#enforcedVideo = videoId;
       this.#enforcementEnded = false;
@@ -239,7 +257,6 @@ export class PlayerControl {
       this.#enforcementEnded = true;
       return;
     }
-    const api = playerApi(video);
     if (api === undefined) {
       return;
     }

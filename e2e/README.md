@@ -74,7 +74,8 @@ Both scripts start the same way (`session.mjs`):
    (`yt-video-metadata-carousel-view-model`), like, dislike and subscribe in
    the action bar below the video, and that share stays visible (the action
    buttons at opacity 1), the "App öffnen" button in the top bar, related videos, the
-   comments teaser and the video metadata. Sets the speed to 1.5 with
+   comments teaser and the video metadata. Reads the video id from the
+   player's `getVideoData()`. Sets the speed to 1.5 with
    the player's `setPlaybackRate()` and reads it back from the player and the
    `<video>` element, then sets it back to 1. Reads the quality
    (`getPlaybackQuality()`): Firefox for desktop has no `navigator.connection`,
@@ -124,6 +125,7 @@ commenters, no channel handles and no video ids remain.
 | Watch: open app button hidden | pass | fail |
 | Watch: video metadata visible | pass | pass |
 | Player: `setPlaybackRate` sets the speed | pass | pass |
+| Player: `getVideoData` reports the video | pass | pass |
 | Watch: quality 144p on mobile data | pass | fail, `medium` (360p) |
 | Watch: no next video after the end | pass | fail, next video opened |
 
