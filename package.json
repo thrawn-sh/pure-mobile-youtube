@@ -1,0 +1,23 @@
+{
+  "name": "pure-mobile-youtube",
+  "version": "0.1.0",
+  "description": "Firefox extension for a distraction-free mobile YouTube",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "web-ext lint --source-dir dist",
+    "package": "web-ext build --source-dir dist --artifacts-dir artifacts --overwrite-dest",
+    "start:android": "web-ext run --source-dir dist --target firefox-android",
+    "start:desktop": "web-ext run --source-dir dist --start-url https://m.youtube.com"
+  },
+  "devDependencies": {
+    "@types/webextension-polyfill": "0.12.6",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "web-ext": "10.10.0"
+  }
+}

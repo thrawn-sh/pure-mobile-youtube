@@ -1,0 +1,43 @@
+[tools]
+betterleaks = "2.0.3"
+node = "26.15.1"
+
+[tasks.install]
+description = "Install the pinned dependencies from package-lock.json"
+run = "npm ci --no-fund --no-audit"
+
+[tasks.build]
+description = "Bundle the extension into dist/"
+run = "npm run build"
+
+[tasks.lint]
+description = "Linters, as in CI"
+depends = ["build"]
+run = ["npm run typecheck", "npm run lint"]
+
+[tasks.package]
+description = "Build the signed-ready zip in artifacts/"
+depends = ["lint"]
+run = "npm run package"
+
+# git hooks, written by `mise install` (not in CI or outside a git checkout)
+[hooks]
+postinstall = '[ -n "${CI:-}" ] || ! git rev-parse --is-inside-work-tree >/dev/null 2>&1 || for h in pre-commit commit-msg; do mise generate git-pre-commit --write --hook "$h" --task "$h" >/dev/null; done'
+
+[tasks.pre-commit]
+description = "git pre-commit hook: secrets in the staged changes, linters"
+depends = ["secrets", "lint"]
+
+[tasks.secrets]
+description = "Scan the staged changes for secrets"
+run = "git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --redact --no-banner"
+
+[tasks.commit-msg]
+description = "git commit-msg hook: reject AI attributions"
+usage = 'arg "<file>"'
+run = '''
+if grep -iqE '^co-authored-by:.*(claude|anthropic|copilot|openai|chatgpt|gemini|codex|cursor|aider|devin|windsurf)|(generated|created|written) (with|by) .*(claude|copilot|chatgpt|gemini|codex|cursor|aider|devin|windsurf)' "$usage_file"; then
+  echo "commit message contains an AI attribution, remove it" >&2
+  exit 1
+fi
+'''
