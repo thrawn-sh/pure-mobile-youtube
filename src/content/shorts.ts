@@ -7,7 +7,7 @@ const shortPath = /^\/shorts\/([A-Za-z0-9_-]{11})(?:[/?#]|$)/;
 // The redirects made recently, so that a page that sends the watch address
 // back to the Short (for whatever reason) cannot cause a loop: at most a few
 // attempts per Short within the guard time.
-const guardKey = "pure-mobile-youtube-short-redirect";
+export const guardKey = "pure-mobile-youtube-short-redirect";
 export const guardMilliseconds = 10_000;
 export const maximumAttempts = 3;
 
@@ -27,29 +27,29 @@ interface Attempts {
   readonly times: readonly number[];
 }
 
-function recentAttempts(url: string, now: number): number[] {
+function storedAttempts(): Partial<Attempts> | null | undefined {
   try {
-    const stored = JSON.parse(sessionStorage.getItem(guardKey) ?? "null") as Partial<Attempts> | null;
-    if (stored?.url !== url || !Array.isArray(stored.times)) {
-      return [];
-    }
-    return stored.times.filter((time): time is number => typeof time === "number" && now - time < guardMilliseconds);
+    return JSON.parse(sessionStorage.getItem(guardKey) ?? "null") as Partial<Attempts> | null;
   } catch {
-    return [];
+    return undefined; // blocked or not readable
   }
 }
 
-function rememberAttempts(attempts: Attempts): void {
+function storeAttempts(attempts: Attempts): void {
   try {
     sessionStorage.setItem(guardKey, JSON.stringify(attempts));
   } catch {
-    // without storage there is no guard, but the redirect still works
+    // the attempts in memory still guard this page
   }
 }
 
 export class ShortsRedirect {
   #enabled = false;
   readonly #navigate: (url: string) => void;
+  // The attempts are kept in the session storage, which outlives the page a
+  // redirect replaces, and in memory for a browser that blocks the storage:
+  // there the guard still covers the retries within the page.
+  #attemptsInMemory: Attempts | undefined;
 
   constructor(navigate: (url: string) => void = (url) => location.replace(url)) {
     this.#navigate = navigate;
@@ -71,16 +71,25 @@ export class ShortsRedirect {
       return;
     }
     const now = Date.now();
-    const times = recentAttempts(url, now);
+    const times = this.#recentAttempts(url, now);
     if (times.length >= maximumAttempts) {
       return;
     }
-    rememberAttempts({ url, times: [...times, now] });
+    this.#attemptsInMemory = { url, times: [...times, now] };
+    storeAttempts(this.#attemptsInMemory);
     this.#navigate(url);
     setTimeout(() => {
       if (location.pathname === pathname) {
         this.check(pathname);
       }
     }, retryMilliseconds);
+  }
+
+  #recentAttempts(url: string, now: number): number[] {
+    const stored = storedAttempts() ?? this.#attemptsInMemory;
+    if (stored?.url !== url || !Array.isArray(stored.times)) {
+      return [];
+    }
+    return stored.times.filter((time): time is number => typeof time === "number" && now - time < guardMilliseconds);
   }
 }

@@ -24,7 +24,10 @@ describe("ShortsRedirect", () => {
     sessionStorage.clear();
     history.replaceState(null, "", "/");
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   it("opens a Short in the normal player", () => {
     const shorts = redirect();
@@ -70,6 +73,18 @@ describe("ShortsRedirect", () => {
     vi.advanceTimersByTime(guardMilliseconds);
     shorts.check("/shorts/abcdefghijk");
     expect(visited).toHaveLength(maximumAttempts + 1);
+  });
+
+  it("gives up after a few attempts without session storage too", () => {
+    vi.useFakeTimers();
+    // Firefox throws on reading sessionStorage when the site may not store
+    vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => {
+      throw new DOMException("The operation is insecure.", "SecurityError");
+    });
+    history.replaceState(null, "", "/shorts/abcdefghijk");
+    redirect().setEnabled(true);
+    vi.advanceTimersByTime(retryMilliseconds * (maximumAttempts + 2));
+    expect(visited).toHaveLength(maximumAttempts);
   });
 
   it("does nothing while disabled", () => {
