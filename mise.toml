@@ -20,7 +20,7 @@ description = "Unit tests against DOM fixtures (vitest, happy-dom)"
 run = "npm test"
 
 [tasks.package]
-description = "Build the signed-ready zip in artifacts/"
+description = "Build the unsigned .xpi in artifacts/"
 depends = ["lint", "test"]
 run = "npm run package"
 

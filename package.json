@@ -12,7 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "web-ext lint --source-dir dist",
-    "package": "web-ext build --source-dir dist --artifacts-dir artifacts --overwrite-dest",
+    "package": "web-ext build --source-dir dist --artifacts-dir artifacts --filename \"{name}-{version}.xpi\" --overwrite-dest",
     "start:android": "web-ext run --source-dir dist --target firefox-android",
     "start:desktop": "web-ext run --source-dir dist --start-url https://m.youtube.com"
   },

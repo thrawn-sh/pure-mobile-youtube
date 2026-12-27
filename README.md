@@ -13,7 +13,7 @@ mise run install      # npm dependencies from package-lock.json
 mise run build        # bundle into dist/
 mise run lint         # tsc type check and web-ext lint
 mise run test         # unit tests against DOM fixtures
-mise run package      # zip in artifacts/
+mise run package      # unsigned .xpi in artifacts/
 ```
 
 Checks against the live m.youtube.com and the capture of the test fixtures
