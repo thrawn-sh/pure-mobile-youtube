@@ -81,6 +81,14 @@ export const settingDefinitions = [
   },
   {
     kind: "switch",
+    section: "distractions",
+    key: "hide-shorts",
+    label: "Hide Shorts",
+    description: "No Shorts shelves, no Shorts tab, no Shorts in search results.",
+    defaultValue: true,
+  },
+  {
+    kind: "switch",
     section: "player",
     key: "disable-captions",
     label: "No subtitles",

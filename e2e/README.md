@@ -54,16 +54,19 @@ Both scripts start the same way (`session.mjs`):
 
 2. Home page: checks that `ytm-rich-grid-renderer` is hidden and the top bar
    visible.
-3. Stores stable volume as switched off (`yt-player-drc-pref` = 0 in
+3. `https://m.youtube.com/results?search_query=katzen`, wait 4 s: checks
+   that the Shorts (`ytm-shorts-lockup-view-model`) and the Shorts tab of the
+   navigation bar are hidden and the videos visible.
+4. Stores stable volume as switched off (`yt-player-drc-pref` = 0 in
    `localStorage`, as the player's menu does), then
    `https://m.youtube.com/watch?v=dQw4w9WgXcQ`, wait 5 s, stop if the player
    response is not playable (bot check). The test video plays without login,
    has an ad before it, comments, related videos, and subtitles that YouTube
    switches on by itself for a German browser.
-4. Starts the video with the player's `playVideo()` (m.youtube.com waits for
+5. Starts the video with the player's `playVideo()` (m.youtube.com waits for
    a tap), waits up to 45 s until no ad shows (`ad-showing`) and the video is
    past 3 s, then 4 s more.
-5. Checks subtitles (`getOption("captions", "track")`), the autoplay switch
+6. Checks subtitles (`getOption("captions", "track")`), the autoplay switch
    (`player-autonav-toggle button[aria-pressed]`), stable volume
    (`getDrcUserPreference()` is 1), the comments box
    (`yt-video-metadata-carousel-view-model`), like, dislike and subscribe in
@@ -74,13 +77,13 @@ Both scripts start the same way (`session.mjs`):
    `<video>` element, then sets it back to 1. Reads the quality
    (`getPlaybackQuality()`): Firefox for desktop has no `navigator.connection`,
    so the extension uses the quality for mobile data, 144p (`tiny`) by default.
-6. Seeks to 2 s before the end, waits 20 s and checks that the page is still
+7. Seeks to 2 s before the end, waits 20 s and checks that the page is still
    on the test video.
 
 `capture.mjs` then, without the extension:
 
 2. Home page → `home.html`.
-3. Test video as in steps 3 and 4 above, paused → `watch.html`.
+3. Test video as in steps 4 and 5 above, paused → `watch.html`.
 4. Seeks to 1 s before the end with the player's `seekTo()` and plays until
    the countdown to the next video shows → `watch-endscreen.html`, then
    cancels the countdown.
@@ -104,6 +107,9 @@ commenters, no channel handles and no video ids remain.
 |---|---|---|
 | Home: feed hidden | pass | fail, feed visible |
 | Home: top bar visible | pass | pass |
+| Search: Shorts hidden | pass | fail, 40 visible |
+| Search: videos visible | pass | pass |
+| Navigation: Shorts tab hidden | pass | fail |
 | Watch: subtitles off | pass | fail, `de-DE` switched on |
 | Watch: autoplay off | pass | fail, `aria-pressed=true` |
 | Watch: stable volume on | pass | fail, stays 0 |
@@ -134,7 +140,9 @@ Not covered:
   method it relies on is checked, not a run with 1.5× or 2× selected.
 - **Quality on Wi-Fi**: `navigator.connection` exists in Firefox for Android
   only, so the desktop Firefox here always takes the mobile data path.
-- **Shorts**: the home page without login had no Shorts links to follow.
+- **Shorts on the channel home and in the home feed** (`ytm-reel-shelf-renderer`,
+  `ytm-rich-section-renderer`): seen on the channel home by hand, not
+  checked by the script; the home feed without login is empty.
 - **End screen suggestions**: m.youtube.com shows none at the end of a video
   with autoplay off; the desktop player's classes (`.html5-endscreen`,
   `.ytp-ce-element`, `.ytp-pause-overlay`) do not occur.

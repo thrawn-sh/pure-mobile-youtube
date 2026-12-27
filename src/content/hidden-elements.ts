@@ -23,6 +23,21 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
   "disable-captions": [],
   "original-audio": [],
   "stable-volume": [],
+  "hide-shorts": [
+    // the Shorts tab in the navigation bar at the bottom
+    { selector: "ytm-pivot-bar-item-renderer:has(.pivot-shorts)" },
+    // search results: shelves of Shorts, and single Shorts in the list
+    { selector: "grid-shelf-view-model:has(ytm-shorts-lockup-view-model)" },
+    { selector: 'ytm-video-with-context-renderer:has(a[href^="/shorts/"])' },
+    // channel home and home feed: the Shorts shelf and Shorts sections
+    { selector: "ytm-reel-shelf-renderer" },
+    { selector: "ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model)" },
+    // any Shorts left elsewhere
+    { selector: "ytm-shorts-lockup-view-model" },
+    // the Shorts tab of a channel; only its title tells it apart, and
+    // "Shorts" is a name that YouTube does not translate in most languages
+    { selector: 'yt-tab-shape[tab-title="Shorts"]' },
+  ],
   "hide-like-subscribe": [
     // watch page: the action bar below the video; the channel avatar, share
     // and the overflow menu stay

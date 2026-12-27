@@ -15,6 +15,13 @@ try {
   check("home: feed hidden", (await visibleCount("ytm-rich-grid-renderer")) === 0);
   check("home: top bar visible", (await visibleCount("ytm-mobile-topbar-renderer")) > 0);
 
+  // search results, first page
+  await page.goto(`${origin}/results?search_query=katzen`, { waitUntil: "load", timeout: 60000 });
+  await wait(4000);
+  check("search: Shorts hidden", (await visibleCount("ytm-shorts-lockup-view-model")) === 0, `${await page.evaluate(() => document.querySelectorAll("ytm-shorts-lockup-view-model").length)} in the page`);
+  check("search: videos visible", (await visibleCount("ytm-video-with-context-renderer")) > 0);
+  check("navigation: Shorts tab hidden", (await visibleCount("ytm-pivot-bar-item-renderer:has(.pivot-shorts)")) === 0);
+
   // stable volume switched off as the player's own menu stores it, so that
   // the check can tell the extension from YouTube's default (on)
   await page.evaluate(() => {
