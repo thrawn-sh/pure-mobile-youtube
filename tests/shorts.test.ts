@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { guardMilliseconds, maximumAttempts, retryMilliseconds, ShortsRedirect, watchUrlOfShort } from "../src/content/shorts";
+import { guardKey, guardMilliseconds, maximumAttempts, retryMilliseconds, ShortsRedirect, watchUrlOfShort } from "../src/content/shorts";
 
 describe("watchUrlOfShort", () => {
   it("turns the address of a Short into the address of the normal player", () => {
@@ -85,6 +85,15 @@ describe("ShortsRedirect", () => {
     redirect().setEnabled(true);
     vi.advanceTimersByTime(retryMilliseconds * (maximumAttempts + 2));
     expect(visited).toHaveLength(maximumAttempts);
+  });
+
+  it("does not count attempts dated in the future", () => {
+    const future = Date.now() + 60_000;
+    sessionStorage.setItem(guardKey, JSON.stringify({ url: "/watch?v=abcdefghijk", times: [future, future, future] }));
+    const shorts = redirect();
+    shorts.setEnabled(true);
+    shorts.check("/shorts/abcdefghijk");
+    expect(visited).toEqual(["/watch?v=abcdefghijk"]);
   });
 
   it("does nothing while disabled", () => {

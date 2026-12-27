@@ -90,6 +90,7 @@ export class ShortsRedirect {
     if (stored?.url !== url || !Array.isArray(stored.times)) {
       return [];
     }
-    return stored.times.filter((time): time is number => typeof time === "number" && now - time < guardMilliseconds);
+    // a time ahead of now (a changed clock, a changed entry) does not count
+    return stored.times.filter((time): time is number => typeof time === "number" && time <= now && now - time < guardMilliseconds);
   }
 }
