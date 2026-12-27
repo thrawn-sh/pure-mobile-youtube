@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { AutoplayBlocker, autoplayToggleSelector, maximumClicksPerVideo } from "../src/content/autoplay";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AutoplayBlocker, autoplayToggleSelector, clickWindowMilliseconds, maximumClicksPerWindow } from "../src/content/autoplay";
 import { loadFixture } from "./content-helpers";
 
 const toggleSelector = "player-autonav-toggle button";
@@ -39,6 +39,7 @@ describe("autoplay", () => {
     for (const blocker of blockers.splice(0)) {
       blocker.setEnabled(false);
     }
+    vi.useRealTimers();
   });
 
   it("switches autoplay off when enabled", () => {
@@ -83,17 +84,51 @@ describe("autoplay", () => {
     expect(toggle().getAttribute("aria-pressed")).toBe("true");
   });
 
-  it("gives up on a player that keeps switching autoplay back on", async () => {
+  it("pauses on a player that keeps switching autoplay back on", async () => {
+    vi.useFakeTimers();
     let clicks = 0;
     toggle().addEventListener("click", () => {
       clicks += 1;
     });
     createBlocker().setEnabled(true);
-    for (let round = 0; round < maximumClicksPerVideo + 3; round += 1) {
+    for (let round = 0; round < maximumClicksPerWindow + 3; round += 1) {
       toggle().setAttribute("aria-pressed", "true");
       await observerRound();
     }
-    expect(clicks).toBe(maximumClicksPerVideo);
+    expect(clicks).toBe(maximumClicksPerWindow);
+  });
+
+  it("switches off again once the pause is over, without another change", async () => {
+    vi.useFakeTimers();
+    let clicks = 0;
+    toggle().addEventListener("click", () => {
+      clicks += 1;
+    });
+    createBlocker().setEnabled(true);
+    for (let round = 0; round < maximumClicksPerWindow; round += 1) {
+      toggle().setAttribute("aria-pressed", "true");
+      await observerRound();
+    }
+    expect(clicks).toBe(maximumClicksPerWindow);
+    vi.advanceTimersByTime(clickWindowMilliseconds);
+    expect(clicks).toBe(maximumClicksPerWindow + 1);
+  });
+
+  // A long video: the player renders the switch again after every ad break
+  // and turns autoplay back on, three times in a row on the live site.
+  it("keeps autoplay off through many ad breaks of one video", async () => {
+    vi.useFakeTimers();
+    const clicks = countClicks();
+    createBlocker().setEnabled(true);
+    for (let adBreak = 0; adBreak < 6; adBreak += 1) {
+      vi.advanceTimersByTime(5 * 60_000);
+      for (let render = 0; render < 3; render += 1) {
+        toggle().setAttribute("aria-pressed", "true");
+        await observerRound();
+      }
+      expect(toggle().getAttribute("aria-pressed")).toBe("false");
+    }
+    expect(clicks()).toBe(1 + 6 * 3);
   });
 
   it("switches autoplay off again for the next video", async () => {

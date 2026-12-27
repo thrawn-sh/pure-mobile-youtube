@@ -2,9 +2,14 @@
 export const autoplayToggleSelector = 'player-autonav-toggle button[aria-pressed="true"]';
 
 // The player renders the switch again when the video starts after an ad and
-// restores its own state into it, so switching it off once is not enough.
-// The cap keeps a player that keeps switching back from causing a click loop.
-export const maximumClicksPerVideo = 5;
+// restores its own state into it, so switching it off once is not enough: a
+// video with one ad took four clicks on the live site, and every ad break
+// within a longer video takes more. A cap per video ran out on such videos
+// and left autoplay on. The cap per time window keeps a player that keeps
+// switching back from causing a click loop, and switches off again once the
+// window has passed.
+export const maximumClicksPerWindow = 5;
+export const clickWindowMilliseconds = 10_000;
 
 function currentVideoId(): string {
   return new URLSearchParams(location.search).get("v") ?? location.pathname;
@@ -13,8 +18,9 @@ function currentVideoId(): string {
 export class AutoplayBlocker {
   #enabled = false;
   #clicking = false;
-  #countedVideo: string | undefined;
-  #clicks = 0;
+  // times of the recent clicks of the extension, oldest first
+  #clickTimes: number[] = [];
+  #retryTimer: ReturnType<typeof setTimeout> | undefined;
   // A video for which the user switched autoplay on or off themselves.
   #userChoiceVideo: string | undefined;
   readonly #observer = new MutationObserver(() => this.#switchOff());
@@ -46,23 +52,34 @@ export class AutoplayBlocker {
       this.#switchOff();
     } else {
       this.#observer.disconnect();
+      clearTimeout(this.#retryTimer);
+      this.#retryTimer = undefined;
     }
   }
 
   #switchOff(): void {
-    const video = currentVideoId();
-    if (video !== this.#countedVideo) {
-      this.#countedVideo = video;
-      this.#clicks = 0;
-    }
-    if (video === this.#userChoiceVideo || this.#clicks >= maximumClicksPerVideo) {
+    if (!this.#enabled || currentVideoId() === this.#userChoiceVideo) {
       return;
     }
     const toggle = document.querySelector<HTMLButtonElement>(autoplayToggleSelector);
     if (toggle === null) {
       return;
     }
-    this.#clicks += 1;
+    const now = Date.now();
+    this.#clickTimes = this.#clickTimes.filter((time) => now - time < clickWindowMilliseconds);
+    const oldest = this.#clickTimes[0];
+    if (this.#clickTimes.length >= maximumClicksPerWindow && oldest !== undefined) {
+      // No mutation may follow, so look again once the oldest click is out
+      // of the window.
+      if (this.#retryTimer === undefined) {
+        this.#retryTimer = setTimeout(() => {
+          this.#retryTimer = undefined;
+          this.#switchOff();
+        }, oldest + clickWindowMilliseconds - now);
+      }
+      return;
+    }
+    this.#clickTimes.push(now);
     this.#clicking = true;
     try {
       toggle.click();

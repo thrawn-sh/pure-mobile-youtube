@@ -149,8 +149,10 @@ Not covered:
   the comments panel has the class `engagement-panel-comments-section`.
 - The autoplay switch is `player-autonav-toggle button`. The player renders
   it again when the video starts after the ad and restores autoplay to on,
-  so the extension switches it off again each time (at most five times per
-  video).
+  so the extension switches it off again each time. A video with one ad
+  took four clicks (three when the switch first appears, one after the ad),
+  so the former cap of five clicks per video ran out on longer videos with
+  ad breaks and left autoplay on; the cap is now five clicks per ten seconds.
 - Ads play in the same `<video>` element before the video; the first seconds
   in which the extension switches subtitles and audio count from the video
   itself.
