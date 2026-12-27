@@ -24,7 +24,9 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
   "original-audio": [],
   "stable-volume": [],
   "hide-comments": [
-    // watch page: comments teaser in the carousel below the video
+    // watch page: the box below the video with the number of comments
+    // ("Kommentare 359") and the comments teaser in it
+    { selector: "yt-video-metadata-carousel-view-model:has(yt-comment-teaser-carousel-item-view-model)" },
     { selector: "yt-carousel-item-view-model:has(> yt-comment-teaser-carousel-item-view-model)" },
     { selector: "comments-entry-point-teaser-view-model" },
     // the comments panel that opens over the video

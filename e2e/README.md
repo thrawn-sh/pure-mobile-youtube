@@ -64,7 +64,8 @@ Both scripts start the same way (`session.mjs`):
    past 3 s, then 4 s more.
 5. Checks subtitles (`getOption("captions", "track")`), the autoplay switch
    (`player-autonav-toggle button[aria-pressed]`), stable volume
-   (`getDrcUserPreference()` is 1), related videos, the
+   (`getDrcUserPreference()` is 1), the comments box
+   (`yt-video-metadata-carousel-view-model`), related videos, the
    comments teaser and the video metadata. Sets the speed to 1.5 with
    the player's `setPlaybackRate()` and reads it back from the player and the
    `<video>` element, then sets it back to 1. Reads the quality
@@ -99,6 +100,7 @@ commenters, no channel handles and no video ids remain.
 | Watch: stable volume on | pass | fail, stays 0 |
 | Watch: related videos hidden | pass | fail |
 | Watch: comments teaser hidden | pass | fail |
+| Watch: comments box hidden | pass | fail |
 | Watch: video metadata visible | pass | pass |
 | Player: `setPlaybackRate` sets the speed | pass | pass |
 | Watch: quality 144p on mobile data | pass | fail, `medium` (360p) |
@@ -128,6 +130,9 @@ Not covered:
 
 ## Findings that changed the extension
 
+- The box with the number of comments below the video
+  (`yt-video-metadata-carousel-view-model`) is the carousel around the
+  comments teaser; hiding only the teaser left the box with its title.
 - Stable volume is `setDrcUserPreference` / `getDrcUserPreference` on the
   player. Its menu passes the number 1 (on) or 0 (off), and the player
   treats anything but 1 as off, `true` included; nothing stored means on.

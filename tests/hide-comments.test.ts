@@ -3,6 +3,7 @@ import { enable, isHidden, loadFixture } from "./content-helpers";
 
 const teaser = "comments-entry-point-teaser-view-model";
 const teaserCarouselItem = "yt-carousel-item-view-model";
+const commentsBox = "yt-video-metadata-carousel-view-model";
 const panel = "ytm-engagement-panel-section-list-renderer.engagement-panel-comments-section";
 
 describe("hide comments", () => {
@@ -11,6 +12,12 @@ describe("hide comments", () => {
     enable("hide-comments");
     expect(isHidden(teaserCarouselItem)).toBe(true);
     expect(isHidden(teaser)).toBe(true);
+  });
+
+  it("hides the box with the number of comments around the teaser", () => {
+    loadFixture("watch.html", "/watch?v=video");
+    enable("hide-comments");
+    expect(isHidden(commentsBox)).toBe(true);
   });
 
   it("hides the opened comments panel", () => {
@@ -31,6 +38,7 @@ describe("hide comments", () => {
     loadFixture("watch-comments.html", "/watch?v=video");
     enable();
     expect(isHidden(teaser)).toBe(false);
+    expect(isHidden(commentsBox)).toBe(false);
     expect(isHidden(panel)).toBe(false);
   });
 });

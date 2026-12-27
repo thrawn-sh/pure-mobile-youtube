@@ -35,6 +35,7 @@ try {
   check("watch: stable volume on", state.stableVolume === 1, `getDrcUserPreference() ${JSON.stringify(state.stableVolume)}`);
   check("watch: related videos hidden", (await visibleCount('ytm-item-section-renderer[section-identifier="related-items"] ytm-video-with-context-renderer')) === 0);
   check("watch: comments teaser hidden", (await visibleCount("comments-entry-point-teaser-view-model")) === 0);
+  check("watch: comments box hidden", (await visibleCount("yt-video-metadata-carousel-view-model")) === 0);
   check("watch: video metadata visible", (await visibleCount("ytm-slim-video-metadata-section-renderer")) > 0);
 
   // the speed setting defaults to 1x and then changes nothing; this checks
