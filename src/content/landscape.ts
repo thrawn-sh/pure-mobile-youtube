@@ -9,7 +9,9 @@ import { pageAttributeName } from "./page";
 // Real fullscreen, without the browser's toolbar, is left to the player's
 // fullscreen button: Firefox grants it to a page only right after a tap.
 
-const landscapeQuery = "(orientation: landscape)";
+// Only on a touch screen: a desktop window or a laptop with a mouse is
+// often wider than tall and keeps the normal page.
+const landscapeQuery = "(orientation: landscape) and (pointer: coarse)";
 
 export function landscapeStyleSheet(): string {
   const scope = `html[${attributeName("landscape-video-only")}][${pageAttributeName}="watch"]`;

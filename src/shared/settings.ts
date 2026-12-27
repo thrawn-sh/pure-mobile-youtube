@@ -140,7 +140,7 @@ export const settingDefinitions = [
     section: "player",
     key: "landscape-video-only",
     label: "Video only when sideways",
-    description: "Turned sideways, the video fills the screen and everything else is hidden.",
+    description: "Turned sideways on a touch screen, the video fills the screen and everything else is hidden.",
     defaultValue: true,
   },
   {

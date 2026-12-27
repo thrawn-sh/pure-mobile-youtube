@@ -53,6 +53,9 @@ export async function launch({ withExtension = true } = {}) {
       "intl.accept_languages": "de-DE,de",
       "media.autoplay.default": 0,
       "media.autoplay.blocking_policy": 0,
+      // a touch screen as the only pointer, as on a phone: (pointer: coarse)
+      "ui.primaryPointerCapabilities": 1,
+      "ui.allPointerCapabilities": 1,
     },
     defaultViewport: null,
     args: [`--width=${mobileViewport.width}`, `--height=${mobileViewport.height}`],

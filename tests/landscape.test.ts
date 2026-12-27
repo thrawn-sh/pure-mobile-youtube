@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { enable, loadFixture } from "./content-helpers";
 
 const portrait = { width: 412, height: 915 };
@@ -6,6 +6,11 @@ const landscape = { width: 915, height: 412 };
 
 function setViewport(size: { width: number; height: number }): void {
   (window as unknown as { happyDOM: { setViewport(size: object): void } }).happyDOM.setViewport(size);
+}
+
+// Touch points decide (pointer: coarse) in happy-dom.
+function setTouchPoints(count: number): void {
+  (window as unknown as { happyDOM: { settings: { navigator: { maxTouchPoints: number } } } }).happyDOM.settings.navigator.maxTouchPoints = count;
 }
 
 function playerContainer(): HTMLElement {
@@ -17,7 +22,11 @@ function playerContainer(): HTMLElement {
 }
 
 describe("video only when sideways", () => {
-  afterEach(() => setViewport(portrait));
+  beforeEach(() => setTouchPoints(5));
+  afterEach(() => {
+    setViewport(portrait);
+    setTouchPoints(0);
+  });
 
   it("lays the player over the whole page in landscape", () => {
     setViewport(landscape);
@@ -42,6 +51,14 @@ describe("video only when sideways", () => {
 
   it("keeps the normal layout in portrait", () => {
     setViewport(portrait);
+    loadFixture("watch.html", "/watch?v=video");
+    enable("landscape-video-only");
+    expect(getComputedStyle(playerContainer()).position).not.toBe("fixed");
+  });
+
+  it("keeps the normal layout in a wide window without a touch screen", () => {
+    setTouchPoints(0);
+    setViewport(landscape);
     loadFixture("watch.html", "/watch?v=video");
     enable("landscape-video-only");
     expect(getComputedStyle(playerContainer()).position).not.toBe("fixed");

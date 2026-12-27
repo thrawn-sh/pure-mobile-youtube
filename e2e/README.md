@@ -1,6 +1,7 @@
 # e2e: checks against the live m.youtube.com
 
 Two scripts drive a headless Firefox with a Firefox for Android user agent
+and a touch screen as its only pointer (`ui.primaryPointerCapabilities`)
 against the real m.youtube.com:
 
 - `verify.mjs` loads the extension from `dist/` and checks what it does
