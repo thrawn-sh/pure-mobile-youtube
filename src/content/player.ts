@@ -251,7 +251,8 @@ export class PlayerControl {
     document.addEventListener(
       "click",
       (event) => {
-        if (event.target instanceof Element && event.target.closest(playerSettingsSelector) !== null) {
+        // a tap of the user, not a click of a script
+        if (event.isTrusted && event.target instanceof Element && event.target.closest(playerSettingsSelector) !== null) {
           const video = document.querySelector<HTMLVideoElement>(".html5-video-player video");
           this.#userChoiceVideo = loadedVideoId(video === null ? undefined : playerApi(video));
         }

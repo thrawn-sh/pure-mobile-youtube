@@ -19,6 +19,17 @@ export function settingsWith(...enabled: SwitchSettingKey[]): Settings {
   return settings as Settings;
 }
 
+// A tap of the user, as the browser marks it; clicks of scripts are not
+// trusted. happy-dom marks no event.
+export function userClick(element: Element | null): void {
+  if (element === null) {
+    throw new Error("fixture has no element to tap");
+  }
+  const event = new MouseEvent("click", { bubbles: true, cancelable: true });
+  Object.defineProperty(event, "isTrusted", { value: true });
+  element.dispatchEvent(event);
+}
+
 export function enable(...keys: SwitchSettingKey[]): void {
   applySettings(settingsWith(...keys));
 }

@@ -6,7 +6,7 @@ import {
   countdownCancelSelector,
   maximumClicksPerWindow,
 } from "../src/content/autoplay";
-import { loadFixture } from "./content-helpers";
+import { loadFixture, userClick } from "./content-helpers";
 
 const toggleSelector = "player-autonav-toggle button";
 
@@ -81,10 +81,19 @@ describe("autoplay", () => {
     expect(toggle().getAttribute("aria-pressed")).toBe("false");
   });
 
+  it("switches autoplay off again after a script, not the user, turned it on", async () => {
+    const clicks = countClicks();
+    createBlocker().setEnabled(true);
+    toggle().click(); // a script of the page
+    await observerRound();
+    expect(clicks()).toBe(3);
+    expect(toggle().getAttribute("aria-pressed")).toBe("false");
+  });
+
   it("respects the user switching autoplay back on for the same video", async () => {
     const clicks = countClicks();
     createBlocker().setEnabled(true);
-    toggle().click(); // the user
+    userClick(toggle());
     await observerRound();
     expect(clicks()).toBe(2);
     expect(toggle().getAttribute("aria-pressed")).toBe("true");
@@ -230,7 +239,7 @@ describe("autoplay countdown at the end of a video", () => {
   it("leaves the countdown alone when the user switched autoplay on for this video", () => {
     const clicks = countCancelClicks();
     const blocker = createBlocker();
-    toggle().click(); // the user
+    userClick(toggle());
     blocker.setEnabled(true);
     expect(clicks()).toBe(0);
   });

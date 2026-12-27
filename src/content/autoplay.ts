@@ -32,7 +32,6 @@ function currentVideoId(): string {
 
 export class AutoplayBlocker {
   #enabled = false;
-  #clicking = false;
   // times of the recent clicks of the extension, oldest first
   #clickTimes: number[] = [];
   #retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -44,7 +43,9 @@ export class AutoplayBlocker {
     document.addEventListener(
       "click",
       (event) => {
-        if (!this.#clicking && event.target instanceof Element && event.target.closest(autoplayToggleHosts) !== null) {
+        // a tap of the user: the extension's own clicks and those of the
+        // page's scripts are not trusted
+        if (event.isTrusted && event.target instanceof Element && event.target.closest(autoplayToggleHosts) !== null) {
           this.#userChoiceVideo = currentVideoId();
         }
       },
@@ -96,11 +97,6 @@ export class AutoplayBlocker {
       return;
     }
     this.#clickTimes.push(now);
-    this.#clicking = true;
-    try {
-      target.click();
-    } finally {
-      this.#clicking = false;
-    }
+    target.click();
   }
 }

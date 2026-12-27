@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { enforcementSeconds, pickQuality, PlayerControl } from "../src/content/player";
 import type { Quality } from "../src/shared/settings";
-import { loadFixture } from "./content-helpers";
+import { loadFixture, userClick } from "./content-helpers";
 
 interface Track {
   readonly id: string;
@@ -297,17 +297,28 @@ describe("player", () => {
     createControl(false, false, 2);
     play();
     expect(api.playbackRate).toBe(2);
-    document.querySelector<HTMLElement>(".player-settings-icon")?.click(); // the user
+    userClick(document.querySelector(".player-settings-icon"));
     api.playbackRate = 1; // picked in the settings
     play(1);
     expect(api.playbackRate).toBe(1);
+  });
+
+  it("keeps enforcing after a script, not the user, opens the settings", () => {
+    const api = new PlayerApiFake();
+    attachPlayer(api);
+    createControl(false, false, 2);
+    play();
+    document.querySelector<HTMLElement>(".player-settings-icon")?.click(); // a script of the page
+    api.playbackRate = 1;
+    play(0.25);
+    expect(api.playbackRate).toBe(2);
   });
 
   it("leaves subtitles alone once the user taps the subtitles button", () => {
     const api = new PlayerApiFake();
     attachPlayer(api);
     createControl(true, false);
-    document.querySelector<HTMLElement>("ytm-closed-captioning-button")?.click(); // the user
+    userClick(document.querySelector("ytm-closed-captioning-button"));
     play();
     expect(api.captionsModuleLoaded).toBe(true);
   });
@@ -316,7 +327,7 @@ describe("player", () => {
     const api = new PlayerApiFake();
     attachPlayer(api);
     createControl(true, false);
-    document.querySelector<HTMLElement>(".player-settings-icon")?.click(); // the user
+    userClick(document.querySelector(".player-settings-icon"));
     history.pushState(null, "", "/watch?v=next");
     play();
     expect(api.captionsModuleLoaded).toBe(false);
