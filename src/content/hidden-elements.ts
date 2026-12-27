@@ -10,7 +10,9 @@ interface HiddenElement {
 
 // Elements of m.youtube.com hidden per setting. The fixtures in
 // tests/fixtures/ are captures of the live site; capture them again and
-// check the selectors when YouTube changes its markup.
+// check the selectors when YouTube changes its markup. YouTube serves older
+// markup next to the current one; selectors marked "older markup" come from
+// other extensions and filter lists and were not seen on the live site.
 export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> = {
   "disable-autoplay": [],
   "hide-recommendations": [
@@ -45,6 +47,10 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
     { selector: "ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model)" },
     // any Shorts left elsewhere
     { selector: "ytm-shorts-lockup-view-model" },
+    // older markup
+    { selector: "grid-shelf-view-model:has(ytm-shorts-lockup-view-model-v2)" },
+    { selector: "ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model-v2)" },
+    { selector: "ytm-shorts-lockup-view-model-v2" },
     // the Shorts tab of a channel; only its title tells it apart, and
     // "Shorts" is a name that YouTube does not translate in most languages
     { selector: 'yt-tab-shape[tab-title="Shorts"]' },
@@ -55,6 +61,10 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
     { selector: "yt-compactify-video-action-bar-view-model like-button-view-model" },
     { selector: "yt-compactify-video-action-bar-view-model dislike-button-view-model" },
     { selector: "yt-compactify-video-action-bar-view-model yt-subscribe-button-view-model" },
+    // older markup: the action bar and the channel row below the video
+    { selector: "ytm-slim-video-action-bar-renderer like-button-view-model" },
+    { selector: "ytm-slim-video-action-bar-renderer dislike-button-view-model" },
+    { selector: ".watch-below-the-player ytm-subscribe-button-renderer" },
   ],
   "hide-comments": [
     // watch page: the box below the video with the number of comments
@@ -64,6 +74,10 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
     { selector: "comments-entry-point-teaser-view-model" },
     // the comments panel that opens over the video
     { selector: "ytm-engagement-panel-section-list-renderer.engagement-panel-comments-section" },
+    // older markup: the comments entry below the video and its section
+    { selector: "ytm-item-section-renderer:has(ytm-comments-entry-point-header-renderer)" },
+    { selector: "ytm-comments-entry-point-header-renderer" },
+    { selector: "ytm-comment-section-renderer" },
   ],
 };
 

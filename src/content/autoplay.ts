@@ -1,5 +1,8 @@
-// The autoplay switch in the player of m.youtube.com.
-export const autoplayToggleSelector = 'player-autonav-toggle button[aria-pressed="true"]';
+// The autoplay switch in the player of m.youtube.com, and the one of its
+// older markup that m.youtube.com still serves to some browsers (used by
+// Remove YouTube Suggestions and Unhook, not seen on the live site).
+const autoplayToggleHosts = "player-autonav-toggle, .ytm-autonav-toggle-button-container";
+export const autoplayToggleSelector = 'player-autonav-toggle button[aria-pressed="true"], .ytm-autonav-toggle-button-container[aria-pressed="true"]';
 
 // At the end of a video with autoplay on, the player counts down to the next
 // video ("Nächstes Video in 10") and starts it. The cross in the countdown
@@ -35,7 +38,7 @@ export class AutoplayBlocker {
     document.addEventListener(
       "click",
       (event) => {
-        if (!this.#clicking && event.target instanceof Element && event.target.closest("player-autonav-toggle") !== null) {
+        if (!this.#clicking && event.target instanceof Element && event.target.closest(autoplayToggleHosts) !== null) {
           this.#userChoiceVideo = currentVideoId();
         }
       },
