@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AutoplayBlocker, autoplayToggleSelector, clickWindowMilliseconds, maximumClicksPerWindow } from "../src/content/autoplay";
+import {
+  AutoplayBlocker,
+  autoplayToggleSelector,
+  clickWindowMilliseconds,
+  countdownCancelSelector,
+  maximumClicksPerWindow,
+} from "../src/content/autoplay";
 import { loadFixture } from "./content-helpers";
 
 const toggleSelector = "player-autonav-toggle button";
@@ -149,3 +155,68 @@ function countClicksOn(button: HTMLButtonElement): () => number {
   });
   return () => clicks;
 }
+
+describe("autoplay countdown at the end of a video", () => {
+  const blockers: AutoplayBlocker[] = [];
+  const createBlocker = (): AutoplayBlocker => {
+    const blocker = new AutoplayBlocker();
+    blockers.push(blocker);
+    return blocker;
+  };
+
+  // The countdown with the switch already off, as when the player turned
+  // autoplay back on too late to be switched off before the end.
+  beforeEach(() => {
+    loadFixture("watch-endscreen.html", "/watch?v=abc");
+    document.querySelector(toggleSelector)?.setAttribute("aria-pressed", "false");
+  });
+  afterEach(() => {
+    for (const blocker of blockers.splice(0)) {
+      blocker.setEnabled(false);
+    }
+  });
+
+  function countCancelClicks(): () => number {
+    const cancel = document.querySelector<HTMLButtonElement>(countdownCancelSelector);
+    if (cancel === null) {
+      throw new Error("fixture has no countdown");
+    }
+    let clicks = 0;
+    cancel.addEventListener("click", () => {
+      clicks += 1;
+      cancel.closest("[data-has-timer-countdown]")?.removeAttribute("data-has-timer-countdown");
+    });
+    return () => clicks;
+  }
+
+  it("cancels the countdown to the next video", () => {
+    const clicks = countCancelClicks();
+    createBlocker().setEnabled(true);
+    expect(clicks()).toBe(1);
+  });
+
+  it("cancels a countdown that appears later", async () => {
+    const clicks = countCancelClicks();
+    const countdown = document.querySelector("[data-has-timer-countdown]");
+    countdown?.removeAttribute("data-has-timer-countdown");
+    createBlocker().setEnabled(true);
+    expect(clicks()).toBe(0);
+    countdown?.setAttribute("data-has-timer-countdown", "true");
+    await observerRound();
+    expect(clicks()).toBe(1);
+  });
+
+  it("leaves the countdown alone when the user switched autoplay on for this video", () => {
+    const clicks = countCancelClicks();
+    const blocker = createBlocker();
+    toggle().click(); // the user
+    blocker.setEnabled(true);
+    expect(clicks()).toBe(0);
+  });
+
+  it("leaves the countdown alone while disabled", () => {
+    const clicks = countCancelClicks();
+    createBlocker().setEnabled(false);
+    expect(clicks()).toBe(0);
+  });
+});

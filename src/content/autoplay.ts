@@ -1,6 +1,12 @@
 // The autoplay switch in the player of m.youtube.com.
 export const autoplayToggleSelector = 'player-autonav-toggle button[aria-pressed="true"]';
 
+// At the end of a video with autoplay on, the player counts down to the next
+// video ("Nächstes Video in 10") and starts it. The cross in the countdown
+// ("Autoplay für dieses Video abbrechen") cancels it; a safety net for when
+// the switch could not be switched off in time.
+export const countdownCancelSelector = 'player-endscreen [data-has-timer-countdown="true"] ytm-button-renderer.icon-remove button';
+
 // The player renders the switch again when the video starts after an ad and
 // restores its own state into it, so switching it off once is not enough: a
 // video with one ad took four clicks on the live site, and every ad break
@@ -47,7 +53,7 @@ export class AutoplayBlocker {
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ["aria-pressed"],
+        attributeFilter: ["aria-pressed", "data-has-timer-countdown"],
       });
       this.#switchOff();
     } else {
@@ -61,8 +67,9 @@ export class AutoplayBlocker {
     if (!this.#enabled || currentVideoId() === this.#userChoiceVideo) {
       return;
     }
-    const toggle = document.querySelector<HTMLButtonElement>(autoplayToggleSelector);
-    if (toggle === null) {
+    const target =
+      document.querySelector<HTMLButtonElement>(autoplayToggleSelector) ?? document.querySelector<HTMLButtonElement>(countdownCancelSelector);
+    if (target === null) {
       return;
     }
     const now = Date.now();
@@ -82,7 +89,7 @@ export class AutoplayBlocker {
     this.#clickTimes.push(now);
     this.#clicking = true;
     try {
-      toggle.click();
+      target.click();
     } finally {
       this.#clicking = false;
     }

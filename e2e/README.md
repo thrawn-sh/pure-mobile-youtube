@@ -141,6 +141,12 @@ Not covered:
 
 ## Findings that changed the extension
 
+- With autoplay on, the end of a video shows a countdown
+  (`player-endscreen`, `[data-has-timer-countdown="true"]`) and the next
+  video starts after about 10 s. A click on its cross
+  (`ytm-button-renderer.icon-remove button`, "Autoplay für dieses Video
+  abbrechen") cancels it and the page stays on the video; checked once by
+  hand, since with the extension the switch is off and no countdown shows.
 - The box with the number of comments below the video
   (`yt-video-metadata-carousel-view-model`) is the carousel around the
   comments teaser; hiding only the teaser left the box with its title.
