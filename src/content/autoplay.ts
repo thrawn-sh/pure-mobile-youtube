@@ -1,3 +1,5 @@
+import { watchPageChanges } from "./page-changes";
+
 // The autoplay switch in the player of m.youtube.com, and the one of its
 // older markup that m.youtube.com still serves to some browsers (used by
 // Remove YouTube Suggestions and Unhook, not seen on the live site).
@@ -36,7 +38,7 @@ export class AutoplayBlocker {
   #retryTimer: ReturnType<typeof setTimeout> | undefined;
   // A video for which the user switched autoplay on or off themselves.
   #userChoiceVideo: string | undefined;
-  readonly #observer = new MutationObserver(() => this.#switchOff());
+  #stopWatching: (() => void) | undefined;
 
   constructor() {
     document.addEventListener(
@@ -56,15 +58,11 @@ export class AutoplayBlocker {
     }
     this.#enabled = enabled;
     if (enabled) {
-      this.#observer.observe(document.documentElement, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["aria-pressed", "data-has-timer-countdown"],
-      });
+      this.#stopWatching = watchPageChanges(() => this.#switchOff());
       this.#switchOff();
     } else {
-      this.#observer.disconnect();
+      this.#stopWatching?.();
+      this.#stopWatching = undefined;
       clearTimeout(this.#retryTimer);
       this.#retryTimer = undefined;
     }

@@ -1,3 +1,5 @@
+import { watchPageChanges } from "./page-changes";
+
 export type PageType = "home" | "watch" | "shorts" | "other";
 
 export const pageAttributeName = "data-pure-mobile-youtube-page";
@@ -28,6 +30,6 @@ export function trackPage(onNavigate?: (pathname: string) => void): void {
     }
   };
   check();
-  new MutationObserver(check).observe(document.documentElement, { childList: true, subtree: true });
+  watchPageChanges(check);
   addEventListener("popstate", check);
 }
