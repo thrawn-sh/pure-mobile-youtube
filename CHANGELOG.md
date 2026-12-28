@@ -15,6 +15,8 @@
 - A setting picked in the player is kept for that video.
 - The settings page links to the source code and says that nothing is
   collected.
+- A debug report: picking the extension in Firefox's menu saves what it sees
+  on the page to a file.
 
 ### Changed
 

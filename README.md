@@ -65,6 +65,24 @@ npm run start:android   # Firefox for Android via adb, see web-ext docs
 For Android, enable USB debugging on the device and remote debugging in
 Firefox for Android, then pass `--android-device=<id>` (from `adb devices`).
 
+## Debug report
+
+When something does not work on m.youtube.com, pick the extension in
+Firefox's menu (on Android: ⋮ → Extensions → Pure Mobile for YouTube). It
+saves `pure-mobile-youtube-debug-<time>.json` to the downloads, with:
+
+- the extension's version, the browser and its window
+- the settings, as applied and as stored
+- what the extension found on the page: the attributes on `<html>`, and per
+  setting how many elements each selector matches and how many of them show
+- the player: the loaded video, quality, speed, stable volume, subtitles,
+  audio track, ads
+- the markup of the page, reduced to its structure as in the test fixtures
+
+The report contains no texts, titles, names or links from the page and not
+what was searched for; of the user it contains only the id of the open
+video. Nothing is sent: the file stays on the device until it is shared.
+
 ## Releasing
 
 Every release gets a new version, the same in `package.json` (`npm version

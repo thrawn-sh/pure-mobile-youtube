@@ -25,6 +25,12 @@
       "run_at": "document_start"
     }
   ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_title": "Save a debug report"
+  },
   "options_ui": {
     "page": "options.html",
     "open_in_tab": false

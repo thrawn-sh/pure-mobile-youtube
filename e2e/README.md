@@ -159,6 +159,12 @@ Not covered:
 - **A chosen quality**: the setting defaults to Auto, and the scripts cannot
   change the extension's storage, so a run with a chosen quality is not
   checked; the unit tests cover it.
+- **Debug report**: Firefox does not let the scripts tap the extension's
+  menu entry or open its pages. A build that saved the report by itself on
+  the watch page saved it as a file of 86 KiB, with the page left as it was;
+  the path from the menu entry to the content script is covered by unit
+  tests. m.youtube.com takes a click on a link in the page for a navigation,
+  so the link for the download stays out of the page.
 - **Player settings opened by the user**: the extension stops enforcing for
   that video once `.player-settings-icon` or `ytm-closed-captioning-button`
   is tapped; seen on the live site, covered by unit tests only.

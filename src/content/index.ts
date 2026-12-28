@@ -1,5 +1,6 @@
 import { defaultSettings, loadSettings, onSettingsChanged, settingDefinitions, type Settings } from "../shared/settings";
 import { AutoplayBlocker } from "./autoplay";
+import { listenForDebugReport } from "./debug-report";
 import { PlayerControl } from "./player";
 import { attributeName, hiddenElementsStyleSheet } from "./hidden-elements";
 import { landscapeStyleSheet } from "./landscape";
@@ -53,4 +54,5 @@ export function start(): void {
   trackPage((pathname) => controls.shortsRedirect.check(pathname));
   void loadSettings().then((settings) => applySettings(settings, controls));
   onSettingsChanged((settings) => applySettings(settings, controls));
+  listenForDebugReport();
 }
