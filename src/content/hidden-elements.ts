@@ -48,6 +48,10 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
   "hide-shorts": [
     // the Shorts tab in the navigation bar at the bottom
     { selector: "ytm-pivot-bar-item-renderer:has(.pivot-shorts)" },
+    // the same bar as m.youtube.com renders it at times while the page is
+    // slow to start (seen next to DeArrow): fallback items, whose classes
+    // lack the pivot- prefix
+    { selector: "ytm-pivot-bar-item-renderer:has(.pivot-bar-fallback-item.shorts)" },
     // search results: shelves of Shorts, and single Shorts in the list
     { selector: "grid-shelf-view-model:has(ytm-shorts-lockup-view-model)" },
     { selector: 'ytm-video-with-context-renderer:has(a[href^="/shorts/"])' },

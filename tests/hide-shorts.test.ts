@@ -30,6 +30,17 @@ describe("hide Shorts", () => {
     expect(isHidden(homeTab)).toBe(false);
   });
 
+  it("hides the Shorts tab of the fallback navigation bar as well", () => {
+    loadFixture("search.html", "/results?search_query=query");
+    // as m.youtube.com renders the bar while the page is slow to start
+    for (const tab of document.querySelectorAll(".pivot-bar-item-tab")) {
+      tab.className = tab.className.replace(/\bpivot-(w2w|shorts|you)\b/, "$1 pivot-bar-fallback-item");
+    }
+    enable("hide-shorts");
+    expect(isHidden("ytm-pivot-bar-item-renderer:has(.shorts)")).toBe(true);
+    expect(isHidden("ytm-pivot-bar-item-renderer:has(.w2w)")).toBe(false);
+  });
+
   it("hides the Shorts tab of a channel and keeps the others", () => {
     loadFixture("channel.html", "/@channel/videos");
     enable("hide-shorts");
