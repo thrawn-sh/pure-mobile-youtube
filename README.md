@@ -60,6 +60,13 @@ npm run start:android   # Firefox for Android via adb, see web-ext docs
 For Android, enable USB debugging on the device and remote debugging in
 Firefox for Android, then pass `--android-device=<id>` (from `adb devices`).
 
+## Privacy
+
+The extension keeps its settings in Firefox's extension storage on the
+device and nothing else. It collects no data, sends nothing anywhere and
+loads no remote code; its only permissions are that storage and
+`m.youtube.com`.
+
 ## Known limitations
 
 - **After an update of the extension**, tabs that were open keep the
