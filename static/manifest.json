@@ -29,7 +29,7 @@
     "scripts": ["background.js"]
   },
   "action": {
-    "default_title": "Save a debug report"
+    "default_title": "Pure Mobile for YouTube: save a debug report"
   },
   "options_ui": {
     "page": "options.html",

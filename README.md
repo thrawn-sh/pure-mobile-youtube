@@ -74,8 +74,8 @@ Firefox for Android, then pass `--android-device=<id>` (from `adb devices`).
 ## Debug report
 
 When something does not work on m.youtube.com, pick the extension in
-Firefox's menu (on Android: ⋮ → Extensions → Pure Mobile for YouTube). It
-saves `pure-mobile-for-youtube-debug-<time>.json` to the downloads, with:
+Firefox's menu (on Android: ⋮ → Extensions → “Pure Mobile for YouTube:
+save a debug report”). It saves `pure-mobile-for-youtube-debug-<time>.json` to the downloads, with:
 
 - the extension's version, the browser and its window
 - the settings, as applied and as stored
