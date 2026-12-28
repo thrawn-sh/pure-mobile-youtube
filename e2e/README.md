@@ -33,7 +33,8 @@ OTHER_EXTENSIONS=/path/to/ublock-origin.xpi mise run e2e:verify
 
 On 2026-12-28, with uBlock Origin 1.78.2, the checks gave the same results
 as without it: uBlock Origin removed the ad before the video, and both runs
-missed only the autoplay switch, which m.youtube.com did not render either way.
+missed only the autoplay switch, which m.youtube.com had not rendered yet
+when the check looked (see the findings below).
 
 `setup.sh` downloads the current Firefox release with `@puppeteer/browsers`.
 Where Firefox's system libraries (GTK, NSS, ALSA, X11) are missing and there
@@ -86,7 +87,8 @@ Both scripts start the same way (`session.mjs`):
    a tap), waits up to 45 s until no ad shows (`ad-showing`) and the video is
    past 3 s, then 4 s more.
 6. Checks subtitles (`getOption("captions", "track")`), the autoplay switch
-   (`player-autonav-toggle button[aria-pressed]`), stable volume
+   (`player-autonav-toggle button[aria-pressed]`, waited for up to 5 s, and
+   up to 5 s more after a tap on the player where it does not come), stable volume
    (`getDrcUserPreference()` is 1), the comments box
    (`yt-video-metadata-carousel-view-model`), like and dislike in the action
    bar below the video, and that subscribe and share stay visible (the action
@@ -234,6 +236,13 @@ Not covered:
   took four clicks (three when the switch first appears, one after the ad),
   so the former cap of five clicks per video ran out on longer videos with
   ad breaks and left autoplay on; the cap is now five clicks per ten seconds.
+- On 2026-12-28 the switch was at times not in the page 4 s after the video
+  started (with and without the extension, with and without uBlock Origin),
+  at other times it was; it came once the player's controls were shown.
+  The extension switches it off whenever it appears (it watches the page),
+  and the next video did not start at the end in any run with the
+  extension; without it, the next video started. The check waits for the
+  switch now instead of reading it once.
 - Ads play in the same `<video>` element before the video; the first seconds
   in which the extension switches subtitles and audio count from the video
   itself.

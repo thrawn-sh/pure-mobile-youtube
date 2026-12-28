@@ -8,6 +8,31 @@ const withExtension = !process.argv.includes("--without-extension");
 const { browser, page } = await openSession({ withExtension });
 const results = [];
 const check = (name, passed, detail = "") => results.push({ name, passed, detail });
+
+// The autoplay switch of the player: m.youtube.com renders it late, at times
+// only once the controls of the player were shown. Waits for it, and taps the
+// player once (as a user would to see the switch) where it does not come.
+async function autoplaySwitch(page) {
+  const pressed = () => page.evaluate(() => document.querySelector("player-autonav-toggle button")?.getAttribute("aria-pressed") ?? null);
+  for (const tapped of [false, true]) {
+    if (tapped) {
+      // left of the middle: not on the play button in the centre
+      const point = await page.evaluate(() => {
+        const box = document.querySelector(".html5-video-player").getBoundingClientRect();
+        return { x: box.x + box.width / 4, y: box.y + box.height / 2 };
+      });
+      await page.mouse.click(point.x, point.y);
+    }
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const value = await pressed();
+      if (value !== null) {
+        return { value, detail: `aria-pressed=${value}${tapped ? ", after a tap on the player" : ""}` };
+      }
+      await wait(500);
+    }
+  }
+  return { value: "missing", detail: "no switch, even after a tap on the player" };
+}
 const visibleCount = (selector) =>
   page.evaluate((selector) => [...document.querySelectorAll(selector)].filter((element) => element.getClientRects().length > 0 && getComputedStyle(element).display !== "none").length, selector);
 
@@ -75,11 +100,9 @@ try {
   await wait(4000);
   const state = await page.evaluate(() => ({
     captionLanguage: document.querySelector(".html5-video-player").getOption("captions", "track")?.languageCode ?? null,
-    autoplay: document.querySelector("player-autonav-toggle button")?.getAttribute("aria-pressed") ?? "missing",
     stableVolume: document.querySelector(".html5-video-player").getDrcUserPreference?.() ?? "missing",
   }));
   check("watch: subtitles off", state.captionLanguage === null, `track ${state.captionLanguage}`);
-  check("watch: autoplay off", state.autoplay === "false", `aria-pressed=${state.autoplay}`);
   check("watch: stable volume on", state.stableVolume === 1, `getDrcUserPreference() ${JSON.stringify(state.stableVolume)}`);
   check("watch: related videos hidden", (await visibleCount('ytm-item-section-renderer[section-identifier="related-items"] ytm-video-with-context-renderer')) === 0);
   check("watch: comments teaser hidden", (await visibleCount("comments-entry-point-teaser-view-model")) === 0);
@@ -104,6 +127,10 @@ try {
   }
   check("watch: open app button hidden", (await visibleCount(".mobile-topbar-header-sign-in-button")) === 0);
   check("watch: video metadata visible", (await visibleCount("ytm-slim-video-metadata-section-renderer")) > 0);
+  // after the checks of the page: the tap it may take shows the player's
+  // controls over it
+  const autoplay = await autoplaySwitch(page);
+  check("watch: autoplay off", autoplay.value === "false", autoplay.detail);
 
   // the extension tells videos apart by the id the player reports
   const loadedVideo = await page.evaluate(() => document.querySelector(".html5-video-player").getVideoData?.()?.video_id ?? "missing");
