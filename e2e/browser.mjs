@@ -63,5 +63,10 @@ export async function launch({ withExtension = true } = {}) {
   if (withExtension) {
     await browser.installExtension(extensionDirectory);
   }
+  // other extensions next to it, to check that they get along:
+  // OTHER_EXTENSIONS=/path/to/ublock-origin.xpi (several separated by ":")
+  for (const path of (process.env.OTHER_EXTENSIONS ?? "").split(":").filter(Boolean)) {
+    await browser.installExtension(path);
+  }
   return browser;
 }

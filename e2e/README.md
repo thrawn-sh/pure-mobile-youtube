@@ -23,6 +23,18 @@ mise run e2e:capture                   # write tests/fixtures/*.html
 mise run e2e:capture -- --only=search.html   # write only the named fixtures
 ```
 
+`OTHER_EXTENSIONS` installs further extensions next to it, to check that
+they get along, e.g. the signed `.xpi` of uBlock Origin from
+addons.mozilla.org (several paths separated by `:`):
+
+```sh
+OTHER_EXTENSIONS=/path/to/ublock-origin.xpi mise run e2e:verify
+```
+
+On 2026-12-28, with uBlock Origin 1.78.2, the checks gave the same results
+as without it: uBlock Origin removed the ad before the video, and both runs
+missed only the autoplay switch, which m.youtube.com did not render either way.
+
 `setup.sh` downloads the current Firefox release with `@puppeteer/browsers`.
 Where Firefox's system libraries (GTK, NSS, ALSA, X11) are missing and there
 is no root, as in the development container, it downloads the Debian
