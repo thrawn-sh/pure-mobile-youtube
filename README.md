@@ -1,7 +1,8 @@
-# pure-mobile-youtube
+# Pure Mobile for YouTube
 
 Firefox extension for a distraction-free mobile YouTube (`m.youtube.com`),
-primarily for Firefox for Android.
+primarily for Firefox for Android. Not affiliated with or endorsed by
+YouTube or Google; YouTube is a trademark of Google LLC.
 
 ## Development
 

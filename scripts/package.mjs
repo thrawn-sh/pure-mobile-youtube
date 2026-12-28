@@ -1,4 +1,4 @@
-// Packs dist/ into artifacts/<name>-<version>.xpi so that the same commit
+// Packs dist/ into artifacts/<package name>-<version>.xpi so that the same commit
 // gives the same file, byte for byte, on any machine:
 // - files in sorted order, permissions 0644, no directory entries
 // - every file dated to SOURCE_DATE_EPOCH, or else to the time of the last
@@ -46,6 +46,9 @@ function filesBelow(directory) {
 }
 
 const manifest = JSON.parse(readFileSync(join(sourceDirectory, "manifest.json"), "utf8"));
+// the name of package.json: the name in the manifest is the display name,
+// with spaces
+const packageName = JSON.parse(readFileSync("package.json", "utf8")).name;
 const epoch = sourceDateEpoch();
 // zip dates start in 1980 and count in steps of two seconds
 const modified = new Date(Math.max(epoch, 315532800) * 1000);
@@ -60,6 +63,6 @@ for (const path of paths) {
 const archive = zipSync(entries, { level: 9 });
 
 mkdirSync(outputDirectory, { recursive: true });
-const output = join(outputDirectory, `${manifest.name}-${manifest.version}.xpi`);
+const output = join(outputDirectory, `${packageName}-${manifest.version}.xpi`);
 writeFileSync(output, archive);
 console.log(`${output}: ${paths.length} files, dated ${modified.toISOString()}`);

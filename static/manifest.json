@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "pure-mobile-youtube",
+  "name": "Pure Mobile for YouTube",
   "version": "0.1.0",
-  "description": "A distraction-free mobile YouTube.",
+  "description": "m.youtube.com without distractions: no recommendations, Shorts, comments or autoplay.",
   "browser_specific_settings": {
     "gecko": {
       "id": "{6b469bac-ac62-4580-82c7-2e5ed936c12b}",
