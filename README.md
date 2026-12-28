@@ -107,8 +107,10 @@ release. Firefox installs only signed packages, so the `.xpi` is signed
 through addons.mozilla.org.
 
 The upload is a manual step: the workflow `.gitea/workflows/release.yml`
-runs only when started by hand (Actions, Release pure-mobile-youtube, Run
-workflow) and only on `main`. It builds the last commit as CI does, submits
+runs only when started by hand (Actions, `release.yml`, Run workflow), only
+on `main` and only once the CI build of its last commit succeeded
+(`scripts/check-build.mjs` asks the Gitea API; a commit pushed together with
+later ones was not built on its own). It builds that commit again, submits
 it with its source archive for signing (`mise run sign`, through
 `web-ext sign`), waits up to 15 minutes for the signed `.xpi` and
 attaches it and the source archive to a Gitea release named after the
@@ -152,6 +154,7 @@ loads no remote code; its only permissions are that storage and
 - `tests/fixtures/` reduced captures of m.youtube.com for the tests
 - `e2e/` checks against the live m.youtube.com, capture of the fixtures
 - `static/` manifest, HTML and CSS, copied to `dist/` unchanged
+- `scripts/check-build.mjs` release only after a successful build
 - `scripts/sign.mjs` submission to addons.mozilla.org for signing
 - `scripts/build.mjs` esbuild bundling, not minified (readable for the
   addons.mozilla.org source review)
