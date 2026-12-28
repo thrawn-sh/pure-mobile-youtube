@@ -1,0 +1,21 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "customDatasources": {
+    "amo-review-node": {
+      "description": "The node version of the environment in which addons.mozilla.org rebuilds the source code of add-ons for review, from the line '- Node <version> and npm <version>' of Mozilla's documentation",
+      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/mozilla/extension-workshop/master/src/content/documentation/publish/source-code-submission.md",
+      "format": "plain",
+      "transformTemplates": [
+        "{\"releases\": [releases[$match(version, /^- Node \\d+\\.\\d+\\.\\d+ and npm /)].{\"version\": $match(version, /Node (\\d+\\.\\d+\\.\\d+)/).groups[0]}]}"
+      ]
+    }
+  },
+  "packageRules": [
+    {
+      "description": "node follows the review environment of addons.mozilla.org, not every node release",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["node"],
+      "overrideDatasource": "custom.amo-review-node"
+    }
+  ]
+}
