@@ -199,18 +199,32 @@ try {
     return { onTop: top?.closest("bottom-sheet-container") !== null, detail: top?.tagName.toLowerCase() ?? "nothing" };
   });
   check("sideways: player menu above the video", menu.onTop, menu.detail);
-  await page.keyboard.press("Escape");
   await page.setViewport(mobileViewport);
-  await wait(1500);
 
-  // end of the video: without autoplay the page stays on this video
+  // end of the video: without autoplay the page stays on this video. On a
+  // freshly opened page: the menu above ignores Escape and, left open, keeps
+  // the video paused; going back to close it reloads the video.
+  await openTestVideo(page);
   await page.evaluate(() => {
     const video = document.querySelector(".html5-video-player video");
     video.currentTime = video.duration - 2;
+    void video.play();
   });
   await wait(20000);
+  const end = await page.evaluate(() => {
+    const video = document.querySelector(".html5-video-player video");
+    return { ended: video?.ended ?? false, at: video ? `${video.currentTime.toFixed(1)} of ${video.duration.toFixed(1)} s` : "no video" };
+  });
+  check("watch: the video reached its end", end.ended, end.at);
   const path = page.url().replace(origin, "");
   check("watch: no next video after the end", path.includes(testVideo), path);
+  // the player offers replay at the end; its next video button would play a
+  // recommended video
+  check("watch: next video button hidden", (await visibleCount(".player-middle-controls-prev-next-button:not(.icon-disable)")) === 0);
+  check("watch: replay button visible", (await visibleCount(".endscreen-replay-button")) > 0);
+  if (process.env.E2E_SCREENSHOT) {
+    await page.screenshot({ path: process.env.E2E_SCREENSHOT.replace(/\.png$/, "-end.png") });
+  }
 
   // a mix: YouTube goes on to its next video whether autoplay is on or not;
   // the extension pauses the video shortly before its end
@@ -234,6 +248,8 @@ try {
     const video = document.querySelector(".html5-video-player video");
     return { search: location.search, left: Number.isFinite(video.duration) ? (video.duration - video.currentTime).toFixed(2) : "none" };
   });
+  // the player shows its controls while paused
+  check("mix: next video button visible", (await visibleCount(".player-middle-controls-prev-next-button:not(.icon-disable)")) > 0);
   check("mix: stops before the next video", new URLSearchParams(mix.search).get("v") === testVideo, `${mix.search.replaceAll(testVideo, "<id>")}, ${mix.left} s left`);
   console.log(`ad before the video: ${adSeen}`);
 } catch (error) {

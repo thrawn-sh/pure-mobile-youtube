@@ -262,6 +262,14 @@ Not covered:
   ("@RickAstleyYT 19 Mio. Likes 1,8 Mrd. Aufrufe vor 17 Jahren"); the
   number of likes is the part right after the channel name, which "Hide
   likes" hides.
+- The player's menu (opened in the sideways check) ignores Escape and keeps
+  the video paused while open; going back to close it (`#bottom-sheet`)
+  reloads the video. Until 2026-12-28 the check of the end of the video ran
+  with the menu open and never reached the end; it opens the video afresh
+  now and checks that it ended.
+- At the end of a video the player offers replay and a next video button,
+  which outside a playlist plays a recommended video; "Hide recommendations"
+  hides it there and keeps it in playlists and mixes.
 - Not on m.youtube.com without login (2026-12-28): suggestions in the player
   at the end of a video (it offers replay and the next video button only),
   the end screen elements and cards of creators, shelves of recommendations
