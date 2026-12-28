@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const manifest = JSON.parse(readFileSync("static/manifest.json", "utf8")) as {
@@ -6,6 +6,8 @@ const manifest = JSON.parse(readFileSync("static/manifest.json", "utf8")) as {
   content_scripts: { matches: string[] }[];
   homepage_url: string;
   version: string;
+  icons: Record<string, string>;
+  action: { default_icon: string };
 };
 
 describe("manifest", () => {
@@ -21,5 +23,11 @@ describe("manifest", () => {
   it("has the version of package.json", () => {
     const packageVersion = (JSON.parse(readFileSync("package.json", "utf8")) as { version: string }).version;
     expect(manifest.version).toBe(packageVersion);
+  });
+
+  it("has an icon for the add-on manager and for the menu entry", () => {
+    for (const icon of [...Object.values(manifest.icons), manifest.action.default_icon]) {
+      expect(existsSync(`static/${icon}`), icon).toBe(true);
+    }
   });
 });

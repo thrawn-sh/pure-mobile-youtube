@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Pure Mobile for YouTube: a play button on a calm violet, with a leaf
+       for "pure". An icon of its own, not YouTube's logo. -->
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#4f46e5"/>
+    </linearGradient>
+  </defs>
+  <circle cx="48" cy="48" r="46" fill="url(#background)"/>
+  <path d="M36 27.5 L64 44.2 Q67 46 64 47.8 L36 64.5 Q33 66.3 33 62.8 V29.2 Q33 25.7 36 27.5 Z" fill="#ffffff"/>
+  <path d="M64 84 C62 70 71 60 89 58 C91 75 81 84 64 84 Z" fill="#ffffff" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M68 80 L82 66" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/>
+</svg>

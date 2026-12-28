@@ -16,6 +16,10 @@
       "strict_min_version": "142.0"
     }
   },
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  },
   "permissions": ["storage"],
   "host_permissions": ["https://m.youtube.com/*"],
   "content_scripts": [
@@ -29,7 +33,8 @@
     "scripts": ["background.js"]
   },
   "action": {
-    "default_title": "Pure Mobile for YouTube: save a debug report"
+    "default_title": "Pure Mobile for YouTube: save a debug report",
+    "default_icon": "icon.svg"
   },
   "options_ui": {
     "page": "options.html",
