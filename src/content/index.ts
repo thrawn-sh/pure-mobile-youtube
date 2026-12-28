@@ -6,6 +6,7 @@ import { PlayerControl } from "./player";
 import { attributeName, hiddenElementsStyleSheet } from "./hidden-elements";
 import { landscapeStyleSheet } from "./landscape";
 import { HomeRedirect } from "./home";
+import { MixStop } from "./mix";
 import { trackPage } from "./page";
 import { ShortsRedirect } from "./shorts";
 
@@ -23,6 +24,7 @@ export interface Controls {
   readonly playerControl: PlayerControl;
   readonly shortsRedirect: ShortsRedirect;
   readonly homeRedirect: HomeRedirect;
+  readonly mixStop: MixStop;
 }
 
 export function applySettings(settings: Settings, controls?: Controls): void {
@@ -32,6 +34,7 @@ export function applySettings(settings: Settings, controls?: Controls): void {
     }
   }
   controls?.autoplayBlocker.setEnabled(settings["disable-autoplay"]);
+  controls?.mixStop.setEnabled(settings["disable-autoplay"]);
   controls?.shortsRedirect.setEnabled(settings["shorts-as-videos"]);
   controls?.homeRedirect.setEnabled(settings["start-on-subscriptions"]);
   controls?.playerControl.setOptions({
@@ -49,6 +52,7 @@ export function start(): void {
     playerControl: new PlayerControl(),
     shortsRedirect: new ShortsRedirect(),
     homeRedirect: new HomeRedirect(),
+    mixStop: new MixStop(),
   };
   installStyleSheet();
   // Until the stored settings arrive, the page is hidden as by default, so

@@ -56,7 +56,7 @@ export const settingDefinitions = [
     section: "player",
     key: "disable-autoplay",
     label: "Turn off autoplay",
-    description: "When a video ends, the next one does not start by itself.",
+    description: "When a video ends, the next one does not start by itself, in mixes that YouTube puts together either. Your own playlists go on.",
     defaultValue: true,
   },
   {
