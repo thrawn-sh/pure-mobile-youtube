@@ -21,6 +21,11 @@ mise run reproducible # build twice, compare the checksums
 Checks against the live m.youtube.com and the capture of the test fixtures
 are described in [e2e/README.md](e2e/README.md).
 
+CI (`.gitea/workflows/build.yml`, Gitea Actions) scans the history for
+secrets and runs the linters, the unit tests and the reproducibility check
+on every push and pull request. The e2e checks stay local: YouTube asks
+data center addresses to log in.
+
 ## Reproducible build
 
 The same commit gives the same `.xpi`, byte for byte:
