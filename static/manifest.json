@@ -16,10 +16,10 @@
     }
   },
   "permissions": ["storage"],
-  "host_permissions": ["*://m.youtube.com/*"],
+  "host_permissions": ["https://m.youtube.com/*"],
   "content_scripts": [
     {
-      "matches": ["*://m.youtube.com/*"],
+      "matches": ["https://m.youtube.com/*"],
       "js": ["content.js"],
       "run_at": "document_start"
     }
