@@ -97,7 +97,7 @@ export const settingDefinitions = [
     section: "watch",
     key: "hide-likes",
     label: "Hide likes",
-    description: "Removes the like and dislike buttons below the video. Subscribe, share and the other buttons stay.",
+    description: "Removes the like and dislike buttons and the number of likes below the video. Subscribe, share and the other buttons stay.",
     defaultValue: true,
   },
   {

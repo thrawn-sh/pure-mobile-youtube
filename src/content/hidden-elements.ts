@@ -73,6 +73,9 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
     // subscribe, share and the overflow menu stay
     { selector: "yt-compactify-video-action-bar-view-model like-button-view-model" },
     { selector: "yt-compactify-video-action-bar-view-model dislike-button-view-model" },
+    // the number of likes below the title ("19 Mio. Likes"): the part right
+    // after the channel name, before the views and the age
+    { selector: "yt-video-subtitle-view-model .ytVideoSubtitleViewModelBoldSubstring + .ytVideoSubtitleViewModelSubstring" },
     // older markup: the action bar below the video
     { selector: "ytm-slim-video-action-bar-renderer like-button-view-model" },
     { selector: "ytm-slim-video-action-bar-renderer dislike-button-view-model" },

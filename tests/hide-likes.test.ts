@@ -13,6 +13,14 @@ describe("hide likes", () => {
     }
   });
 
+  it("hides the number of likes below the title, and keeps channel, views and age", () => {
+    loadFixture("watch.html", "/watch?v=video");
+    enable("hide-likes");
+    // channel name, likes, views, age, as on the live site
+    const parts = [...document.querySelectorAll("yt-video-subtitle-view-model .ytVideoSubtitleViewModelSubtitleContent > span")];
+    expect(parts.map((part) => getComputedStyle(part).display === "none")).toEqual([false, true, false, false]);
+  });
+
   it("keeps the channel avatar, subscribe, share and the overflow menu", () => {
     loadFixture("watch.html", "/watch?v=video");
     enable("hide-likes");
