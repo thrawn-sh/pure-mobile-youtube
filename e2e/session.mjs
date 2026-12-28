@@ -38,7 +38,7 @@ export function playerState(page) {
     const player = document.querySelector(".html5-video-player");
     return {
       ad: player?.classList.contains("ad-showing") ?? false,
-      time: document.querySelector("video")?.currentTime ?? 0,
+      time: document.querySelector(".html5-video-player video")?.currentTime ?? 0,
       playability: player?.getPlayerResponse?.()?.playabilityStatus?.status,
     };
   });

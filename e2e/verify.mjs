@@ -47,7 +47,7 @@ try {
   await wait(4000);
   check("search: Shorts hidden", (await visibleCount("ytm-shorts-lockup-view-model")) === 0, `${await page.evaluate(() => document.querySelectorAll("ytm-shorts-lockup-view-model").length)} in the page`);
   check("search: videos visible", (await visibleCount("ytm-video-with-context-renderer")) > 0);
-  check("navigation: Shorts tab hidden", (await visibleCount("ytm-pivot-bar-item-renderer:has(.pivot-shorts)")) === 0);
+  check("navigation: Shorts tab hidden", (await visibleCount("ytm-pivot-bar-item-renderer:has(.pivot-shorts, .pivot-bar-fallback-item.shorts)")) === 0);
 
   // scrolling to the end of the results loads no further page
   const resultCount = () => page.evaluate(() => document.querySelectorAll("ytm-search ytm-video-with-context-renderer").length);
@@ -62,7 +62,7 @@ try {
   // the home tab navigates within the page, without loading it; it leads to
   // the subscriptions as well
   await page.evaluate(() => scrollTo(0, 0));
-  await page.click("ytm-pivot-bar-item-renderer .pivot-w2w");
+  await page.click("ytm-pivot-bar-item-renderer :is(.pivot-w2w, .pivot-bar-fallback-item.w2w)");
   let homeTabPath = "";
   for (let attempt = 0; attempt < 20 && homeTabPath !== "/feed/subscriptions"; attempt += 1) {
     await wait(500);
@@ -140,7 +140,7 @@ try {
   // that the player method it relies on works on m.youtube.com
   const speed = await page.evaluate(async () => {
     const player = document.querySelector(".html5-video-player");
-    const video = document.querySelector("video");
+    const video = document.querySelector(".html5-video-player video");
     if (typeof player.setPlaybackRate !== "function") return "missing";
     player.setPlaybackRate(1.5);
     await new Promise((resolve) => setTimeout(resolve, 500));
@@ -200,13 +200,16 @@ try {
 
   // end of the video: without autoplay the page stays on this video
   await page.evaluate(() => {
-    const video = document.querySelector("video");
+    const video = document.querySelector(".html5-video-player video");
     video.currentTime = video.duration - 2;
   });
   await wait(20000);
   const path = page.url().replace(origin, "");
   check("watch: no next video after the end", path.includes(testVideo), path);
   console.log(`ad before the video: ${adSeen}`);
+} catch (error) {
+  // the checks so far still count, and the run fails
+  check("run completed", false, error instanceof Error ? error.message : String(error));
 } finally {
   await browser.close();
 }

@@ -36,6 +36,15 @@ as without it: uBlock Origin removed the ad before the video, and both runs
 missed only the autoplay switch, which m.youtube.com had not rendered yet
 when the check looked (see the findings below).
 
+With DeArrow 2.3.13 the same day, m.youtube.com started so slowly in this
+headless browser, with and without this extension, that most checks ran
+before the page was there: the player's video had no duration yet after
+45 s. With 20 s of waiting DeArrow worked (its titles and thumbnails were
+in the search results), and the navigation bar was the fallback that
+m.youtube.com renders while it starts (`pivot-bar-fallback-item`, classes
+without the `pivot-` prefix), whose Shorts tab the extension now hides as
+well. Whether the two get along on a phone is open.
+
 `setup.sh` downloads the current Firefox release with `@puppeteer/browsers`.
 Where Firefox's system libraries (GTK, NSS, ALSA, X11) are missing and there
 is no root, as in the development container, it downloads the Debian
