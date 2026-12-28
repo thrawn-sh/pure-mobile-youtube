@@ -2,7 +2,7 @@
 // --without-extension the same checks run against the plain site and are
 // expected to fail, which shows that each check can tell the difference.
 import { mobileViewport } from "./browser.mjs";
-import { openSession, openTestVideo, origin, testVideo, wait } from "./session.mjs";
+import { openSession, openTestVideo, origin, playerState, testVideo, wait } from "./session.mjs";
 
 const withExtension = !process.argv.includes("--without-extension");
 const { browser, page } = await openSession({ withExtension });
@@ -110,6 +110,11 @@ try {
   for (const button of ["like-button-view-model", "dislike-button-view-model"]) {
     check(`watch: ${button} hidden`, (await visibleCount(`yt-compactify-video-action-bar-view-model ${button}`)) === 0);
   }
+  check(
+    "watch: number of likes hidden",
+    (await visibleCount("yt-video-subtitle-view-model .ytVideoSubtitleViewModelBoldSubstring + .ytVideoSubtitleViewModelSubstring")) === 0,
+    await page.evaluate(() => document.querySelector("yt-video-subtitle-view-model")?.innerText.replace(/\s+/g, " ") ?? "no subtitle"),
+  );
   check("watch: subscribe button visible", (await visibleCount("yt-compactify-video-action-bar-view-model yt-subscribe-button-view-model")) > 0);
   // the action bar hides its buttons with opacity until it has measured them
   const actionButtonsOpacity = await page.evaluate(() => {
@@ -206,6 +211,30 @@ try {
   await wait(20000);
   const path = page.url().replace(origin, "");
   check("watch: no next video after the end", path.includes(testVideo), path);
+
+  // a mix: YouTube goes on to its next video whether autoplay is on or not;
+  // the extension pauses the video shortly before its end
+  await page.goto(`${origin}/watch?v=${testVideo}&list=RD${testVideo}`, { waitUntil: "load", timeout: 60000 });
+  await wait(5000);
+  await page.evaluate(() => document.querySelector(".html5-video-player").playVideo());
+  for (let attempt = 0; attempt < 45; attempt += 1) {
+    await wait(1000);
+    const state = await playerState(page);
+    if (!state.ad && state.time > 3) {
+      break;
+    }
+  }
+  await page.evaluate(() => {
+    const video = document.querySelector(".html5-video-player video");
+    video.currentTime = video.duration - 5;
+    void video.play();
+  });
+  await wait(12000);
+  const mix = await page.evaluate(() => {
+    const video = document.querySelector(".html5-video-player video");
+    return { search: location.search, left: Number.isFinite(video.duration) ? (video.duration - video.currentTime).toFixed(2) : "none" };
+  });
+  check("mix: stops before the next video", new URLSearchParams(mix.search).get("v") === testVideo, `${mix.search.replaceAll(testVideo, "<id>")}, ${mix.left} s left`);
   console.log(`ad before the video: ${adSeen}`);
 } catch (error) {
   // the checks so far still count, and the run fails

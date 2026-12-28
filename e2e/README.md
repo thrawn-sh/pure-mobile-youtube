@@ -252,6 +252,20 @@ Not covered:
   and the next video did not start at the end in any run with the
   extension; without it, the next video started. The check waits for the
   switch now instead of reading it once.
+- A mix (`list=RD…`) goes on to its next video at the end whether autoplay
+  is on or not, and stopping the `ended` event does not keep it from doing
+  so. The player also takes a pause in about the last second for the end:
+  paused 0.74 s before it, the mix went on; paused 1.74 s before, it stayed,
+  and a tap on play let it end and go on. The extension pauses a video of a
+  mix between 1.75 and 2 s before its end (`src/content/mix.ts`).
+- The line below the title reads channel, likes, views and age
+  ("@RickAstleyYT 19 Mio. Likes 1,8 Mrd. Aufrufe vor 17 Jahren"); the
+  number of likes is the part right after the channel name, which "Hide
+  likes" hides.
+- Not on m.youtube.com without login (2026-12-28): suggestions in the player
+  at the end of a video (it offers replay and the next video button only),
+  the end screen elements and cards of creators, shelves of recommendations
+  between search results (three searches).
 - Ads play in the same `<video>` element before the video; the first seconds
   in which the extension switches subtitles and audio count from the video
   itself.
