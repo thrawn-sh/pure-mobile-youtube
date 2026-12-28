@@ -50,8 +50,8 @@ export const settingDefinitions = [
     kind: "switch",
     section: "distractions",
     key: "disable-autoplay",
-    label: "No autoplay",
-    description: "The next video does not start by itself.",
+    label: "Turn off autoplay",
+    description: "When a video ends, the next one does not start by itself.",
     defaultValue: true,
   },
   {
@@ -59,7 +59,7 @@ export const settingDefinitions = [
     section: "distractions",
     key: "hide-recommendations",
     label: "Hide recommendations",
-    description: "No feed on the home page, no related videos below a video.",
+    description: "No video feed on the home page and no related videos below the video you are watching.",
     defaultValue: true,
   },
   {
@@ -67,7 +67,7 @@ export const settingDefinitions = [
     section: "distractions",
     key: "hide-comments",
     label: "Hide comments",
-    description: "Neither the preview below the video nor the comments panel.",
+    description: "Removes the comment preview below the video and the comments themselves.",
     defaultValue: true,
   },
   {
@@ -75,7 +75,7 @@ export const settingDefinitions = [
     section: "distractions",
     key: "hide-like-subscribe",
     label: "Hide like and subscribe",
-    description: "No like, dislike or subscribe buttons below the video.",
+    description: "Removes the like, dislike and subscribe buttons below the video. Share and the other buttons stay.",
     defaultValue: true,
   },
   {
@@ -83,15 +83,15 @@ export const settingDefinitions = [
     section: "distractions",
     key: "hide-shorts",
     label: "Hide Shorts",
-    description: "No Shorts shelves, no Shorts tab, no Shorts in search results.",
+    description: "Removes Shorts from search results, channel pages and the menu.",
     defaultValue: true,
   },
   {
     kind: "switch",
     section: "distractions",
     key: "shorts-as-videos",
-    label: "Shorts as normal videos",
-    description: "A Short opens in the normal player, without swiping on to the next one.",
+    label: "Open Shorts as normal videos",
+    description: "A Short you open plays in the normal player, so swiping does not take you to the next one.",
     defaultValue: true,
   },
   {
@@ -99,7 +99,7 @@ export const settingDefinitions = [
     section: "distractions",
     key: "hide-app-promos",
     label: "Hide app promotions",
-    description: "No “Open app” button and no banners for the YouTube app.",
+    description: "Removes the “Open app” button and banners that advertise the YouTube app.",
     defaultValue: true,
   },
   {
@@ -107,23 +107,23 @@ export const settingDefinitions = [
     section: "distractions",
     key: "stop-infinite-scroll",
     label: "Stop endless scrolling",
-    description: "Lists such as search results end after the first page instead of loading more.",
+    description: "Search results and other lists end after the first page instead of loading more as you scroll.",
     defaultValue: true,
   },
   {
     kind: "switch",
     section: "player",
     key: "disable-captions",
-    label: "No subtitles",
-    description: "Also no automatically translated subtitles.",
+    label: "Turn off subtitles",
+    description: "Every video starts without subtitles, including automatically translated ones.",
     defaultValue: true,
   },
   {
     kind: "switch",
     section: "player",
     key: "original-audio",
-    label: "Original audio",
-    description: "The original audio track instead of an automatic dubbing.",
+    label: "Play the original audio",
+    description: "Plays the original audio track instead of a dubbed version, where the video has one.",
     defaultValue: true,
   },
   {
@@ -131,7 +131,7 @@ export const settingDefinitions = [
     section: "player",
     key: "stable-volume",
     label: "Stable volume",
-    description: "Evens out quiet and loud passages, where the video offers it. Switched off here, it stays as last set in the player's settings.",
+    description: "Evens out quiet and loud passages where the video supports it. Turning this off here only stops switching it on; to turn it off, use the player's settings.",
     defaultValue: true,
   },
   {
@@ -139,7 +139,7 @@ export const settingDefinitions = [
     section: "player",
     key: "playback-speed",
     label: "Playback speed",
-    description: "Set when a video starts; change it in the player as usual.",
+    description: "The speed every video starts at.",
     choices: [
       { value: 1, label: "1×" },
       { value: 1.5, label: "1.5×" },
@@ -155,7 +155,7 @@ export const settingDefinitions = [
     // Firefox for Android does not tell pages whether it is on Wi-Fi or
     // mobile data (navigator.connection was removed in Firefox 99), so one
     // quality applies on every network.
-    description: "Or the next lower quality the video offers. Auto leaves it to YouTube.",
+    description: "The quality every video starts in, or the next lower one the video offers. Auto lets YouTube choose.",
     choices: qualityChoices,
     defaultValue: "auto",
   },
@@ -164,7 +164,7 @@ export const settingDefinitions = [
     section: "player",
     key: "landscape-video-only",
     label: "Video only when sideways",
-    description: "Turned sideways on a touch screen, the video fills the screen and everything else is hidden.",
+    description: "When you turn your phone or tablet sideways, the video fills the screen and everything else is hidden.",
     defaultValue: true,
   },
 ] as const satisfies readonly SettingDefinition[];
