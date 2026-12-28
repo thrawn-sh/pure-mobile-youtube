@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { guardKey, guardMilliseconds, maximumAttempts, retryMilliseconds, ShortsRedirect, watchUrlOfShort } from "../src/content/shorts";
+import { guardMilliseconds, maximumAttempts, retryMilliseconds } from "../src/content/redirect";
+import { guardKey, ShortsRedirect, watchUrlOfShort } from "../src/content/shorts";
 
 describe("watchUrlOfShort", () => {
   it("turns the address of a Short into the address of the normal player", () => {
