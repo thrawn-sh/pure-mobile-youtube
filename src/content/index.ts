@@ -4,6 +4,7 @@ import { listenForDebugReport } from "./debug-report";
 import { PlayerControl } from "./player";
 import { attributeName, hiddenElementsStyleSheet } from "./hidden-elements";
 import { landscapeStyleSheet } from "./landscape";
+import { HomeRedirect } from "./home";
 import { trackPage } from "./page";
 import { ShortsRedirect } from "./shorts";
 
@@ -20,6 +21,7 @@ export interface Controls {
   readonly autoplayBlocker: AutoplayBlocker;
   readonly playerControl: PlayerControl;
   readonly shortsRedirect: ShortsRedirect;
+  readonly homeRedirect: HomeRedirect;
 }
 
 export function applySettings(settings: Settings, controls?: Controls): void {
@@ -30,6 +32,7 @@ export function applySettings(settings: Settings, controls?: Controls): void {
   }
   controls?.autoplayBlocker.setEnabled(settings["disable-autoplay"]);
   controls?.shortsRedirect.setEnabled(settings["shorts-as-videos"]);
+  controls?.homeRedirect.setEnabled(settings["start-on-subscriptions"]);
   controls?.playerControl.setOptions({
     disableCaptions: settings["disable-captions"],
     originalAudio: settings["original-audio"],
@@ -44,6 +47,7 @@ export function start(): void {
     autoplayBlocker: new AutoplayBlocker(),
     playerControl: new PlayerControl(),
     shortsRedirect: new ShortsRedirect(),
+    homeRedirect: new HomeRedirect(),
   };
   installStyleSheet();
   // Until the stored settings arrive, the page is hidden as by default, so
@@ -51,7 +55,10 @@ export function start(): void {
   // for the stored settings: a Short is not redirected nor the autoplay
   // switched off against the user's choice.
   applySettings(defaultSettings());
-  trackPage((pathname) => controls.shortsRedirect.check(pathname));
+  trackPage((pathname) => {
+    controls.shortsRedirect.check(pathname);
+    controls.homeRedirect.check(pathname);
+  });
   void loadSettings().then((settings) => applySettings(settings, controls));
   onSettingsChanged((settings) => applySettings(settings, controls));
   listenForDebugReport();

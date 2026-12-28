@@ -27,6 +27,7 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
   "stable-volume": [],
   "landscape-video-only": [],
   "shorts-as-videos": [],
+  "start-on-subscriptions": [],
   "stop-infinite-scroll": [
     // the spinner at the end of a list; m.youtube.com loads the next page
     // when it scrolls into view, which a hidden element never does

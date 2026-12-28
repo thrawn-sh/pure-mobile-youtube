@@ -65,6 +65,14 @@ export const settingDefinitions = [
   {
     kind: "switch",
     section: "distractions",
+    key: "start-on-subscriptions",
+    label: "Start on subscriptions",
+    description: "YouTube opens your subscriptions instead of the home page, also from the logo. Without signing in, that page stays empty.",
+    defaultValue: true,
+  },
+  {
+    kind: "switch",
+    section: "distractions",
     key: "hide-comments",
     label: "Hide comments",
     description: "Removes the comment preview below the video and the comments themselves.",

@@ -53,13 +53,15 @@ Both scripts start the same way (`session.mjs`):
 
 `verify.mjs` then:
 
-2. Home page: checks that `ytm-rich-grid-renderer` is hidden and the top bar
-   visible.
+2. Home page: checks that it opened the subscriptions (`/feed/subscriptions`,
+   empty without login) and that the top bar is visible.
 3. `https://m.youtube.com/results?search_query=katzen`, wait 4 s: checks
    that the Shorts (`ytm-shorts-lockup-view-model`) and the Shorts tab of the
    navigation bar are hidden and the videos visible. Scrolls to the end of
    the results three times, 2.5 s each, and checks that no further results
-   load. Opens the first Short
+   load. Taps the home tab of the navigation bar, which navigates without
+   loading the page, and checks that the page becomes `/feed/subscriptions`
+   within 10 s; then loads the results again. Opens the first Short
    of the results (`/shorts/<id>`) and checks that the page becomes
    `/watch?v=<id>` within 10 s.
 4. Stores stable volume as switched off (`yt-player-drc-pref` = 0 in
@@ -116,7 +118,8 @@ commenters, no channel handles and no video ids remain.
 
 | Check | With the extension | Without |
 |---|---|---|
-| Home: feed hidden | pass | fail, feed visible |
+| Home: opens the subscriptions | pass | fail, stays on `/` |
+| Navigation: home tab opens the subscriptions | pass | fail, stays on `/` |
 | Home: top bar visible | pass | pass |
 | Search: Shorts hidden | pass | fail, 40 visible |
 | Search: videos visible | pass | pass |
@@ -172,6 +175,11 @@ Not covered:
 - **App banners** (`ytm-watch-metadata-app-promo-renderer`,
   `ytm-mealbar.mealbar-promo-renderer`, from the AdGuard and uBlock Origin
   lists): not shown to the browser of the scripts.
+- **Home feed hidden**: the home page opens the subscriptions, and the
+  scripts cannot switch that setting off, so the hidden feed
+  (`ytm-rich-grid-renderer`) is covered by unit tests only.
+- **Subscriptions with login**: the scripts run without login, where the
+  subscriptions page stays empty; seen with login: not yet.
 - **Shorts on the channel home and in the home feed** (`ytm-reel-shelf-renderer`,
   `ytm-rich-section-renderer`): seen on the channel home by hand, not
   checked by the script; the home feed without login is empty.

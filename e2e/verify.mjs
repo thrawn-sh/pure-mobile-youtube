@@ -12,8 +12,9 @@ const visibleCount = (selector) =>
   page.evaluate((selector) => [...document.querySelectorAll(selector)].filter((element) => element.getClientRects().length > 0 && getComputedStyle(element).display !== "none").length, selector);
 
 try {
-  // home page
-  check("home: feed hidden", (await visibleCount("ytm-rich-grid-renderer")) === 0);
+  // the home page opens the subscriptions (empty without login)
+  const startPath = new URL(page.url()).pathname;
+  check("home: opens the subscriptions", startPath === "/feed/subscriptions", startPath);
   check("home: top bar visible", (await visibleCount("ytm-mobile-topbar-renderer")) > 0);
 
   // search results, first page
@@ -32,6 +33,19 @@ try {
   }
   const afterScrolling = await resultCount();
   check("search: no further page when scrolling", afterScrolling === firstPage, `${firstPage} results, ${afterScrolling} after scrolling`);
+
+  // the home tab navigates within the page, without loading it; it leads to
+  // the subscriptions as well
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.click("ytm-pivot-bar-item-renderer .pivot-w2w");
+  let homeTabPath = "";
+  for (let attempt = 0; attempt < 20 && homeTabPath !== "/feed/subscriptions"; attempt += 1) {
+    await wait(500);
+    homeTabPath = new URL(page.url()).pathname;
+  }
+  check("navigation: home tab opens the subscriptions", homeTabPath === "/feed/subscriptions", homeTabPath);
+  await page.goto(`${origin}/results?search_query=katzen`, { waitUntil: "load", timeout: 60000 });
+  await wait(4000);
 
   // a Short from the search results opens in the normal player
   const shortPath = await page.evaluate(() => document.querySelector('a[href^="/shorts/"]')?.getAttribute("href") ?? null);

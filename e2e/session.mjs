@@ -12,7 +12,9 @@ export const testChannel = "@RickAstleyYT";
 export const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 // Opens the home page and declines the cookie consent (EU), which YouTube
-// shows as an overlay on the first visit.
+// shows on the first visit: as an overlay on the home page, or as a page of
+// its own (consent.youtube.com) on the subscriptions, where the extension
+// sends the home page.
 export async function openSession({ withExtension = true } = {}) {
   const browser = await launch({ withExtension });
   const page = await browser.newPage();
@@ -20,7 +22,8 @@ export async function openSession({ withExtension = true } = {}) {
   await page.goto(`${origin}/`, { waitUntil: "load", timeout: 60000 });
   await wait(3000);
   const declined = await page.evaluate(() => {
-    const button = [...document.querySelectorAll("ytm-consent-bump-v2-renderer button")].find((candidate) => candidate.textContent.trim() === "Alle ablehnen");
+    const buttons = location.hostname === "consent.youtube.com" ? "form button" : "ytm-consent-bump-v2-renderer button";
+    const button = [...document.querySelectorAll(buttons)].find((candidate) => candidate.textContent.trim() === "Alle ablehnen");
     button?.click();
     return button !== undefined;
   });
