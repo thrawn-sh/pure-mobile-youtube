@@ -1,11 +1,13 @@
 import type { SwitchSettingKey } from "../shared/settings";
-import { pageAttributeName, type PageType } from "./page";
+import { pageAttributeName, playlistAttributeName, type PageType } from "./page";
 
 interface HiddenElement {
   readonly selector: string;
   // Restricts the rule to one page type, for elements that m.youtube.com
   // reuses on other pages (the home feed grid also lists search results).
   readonly page?: PageType;
+  // Restricts the rule to pages that play no playlist or mix.
+  readonly outsidePlaylists?: boolean;
 }
 
 // Elements of m.youtube.com hidden per setting. The fixtures in
@@ -21,6 +23,18 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
     { selector: "ytm-section-list-renderer", page: "home" },
     // watch page: related videos below the video
     { selector: 'ytm-item-section-renderer[section-identifier="related-items"]', page: "watch" },
+    // the next video at the end of one (with autoplay on, during the
+    // countdown): its thumbnail and title; the countdown and its cancel
+    // button stay, so that autoplay can still be stopped
+    { selector: "player-endscreen .ytwPlayerEndscreenCuedVideoContainer", page: "watch" },
+    // the next video button in the player, which plays a recommended video
+    // outside a playlist (the previous one, beside it, is disabled there)
+    { selector: ".player-middle-controls-prev-next-button", page: "watch", outsidePlaylists: true },
+    // older markup: end screen elements and cards of creators over the last
+    // seconds of a video; from filter lists, not seen on m.youtube.com
+    { selector: ".ytp-ce-element" },
+    { selector: ".ytp-cards-teaser" },
+    { selector: ".ytp-cards-button" },
   ],
   // greyed out, not hidden: dim.ts
   "dim-recommendations": [],
@@ -121,7 +135,8 @@ function scopedRules(
     }
     const scopedSelectors = elements.map((element) => {
       const pageCondition = element.page === undefined ? "" : `[${pageAttributeName}="${element.page}"]`;
-      return `html[${attributeName(key)}]${pageCondition} ${element.selector}`;
+      const playlistCondition = element.outsidePlaylists === true ? `:not([${playlistAttributeName}])` : "";
+      return `html[${attributeName(key)}]${pageCondition}${playlistCondition} ${element.selector}`;
     });
     rules.push(`${scopedSelectors.join(",\n")} {\n  ${declarations}\n}`);
   }

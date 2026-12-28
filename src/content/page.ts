@@ -3,6 +3,8 @@ import { watchPageChanges } from "./page-changes";
 export type PageType = "home" | "watch" | "shorts" | "other";
 
 export const pageAttributeName = "data-pure-mobile-youtube-page";
+// On <html> while the page plays a playlist or a mix (list=…).
+export const playlistAttributeName = "data-pure-mobile-youtube-playlist";
 
 export function pageType(pathname: string): PageType {
   if (pathname === "/") {
@@ -23,6 +25,9 @@ export function pageType(pathname: string): PageType {
 export function trackPage(onNavigate?: (pathname: string) => void): void {
   let currentPath: string | undefined;
   const check = (): void => {
+    // without a change, toggleAttribute leaves the attribute alone, so the
+    // check on every change of the page causes none itself
+    document.documentElement.toggleAttribute(playlistAttributeName, new URLSearchParams(location.search).has("list"));
     if (location.pathname !== currentPath) {
       currentPath = location.pathname;
       document.documentElement.setAttribute(pageAttributeName, pageType(currentPath));

@@ -37,6 +37,41 @@ describe("hide recommendations", () => {
     expect(isHidden("ytm-rich-grid-renderer")).toBe(true);
   });
 
+  it("hides the next video at the end, and keeps the countdown and its cancel button", () => {
+    loadFixture("watch-endscreen.html", "/watch?v=video");
+    enable("hide-recommendations");
+    expect(isHidden("player-endscreen .ytwPlayerEndscreenCuedVideoContainer")).toBe(true);
+    expect(isHidden("player-endscreen .ytwPlayerEndscreenHeader")).toBe(false);
+    expect(isHidden("player-endscreen ytm-button-renderer.icon-remove")).toBe(false);
+  });
+
+  it("hides the next video button outside playlists, and keeps replay", () => {
+    loadFixture("watch-endscreen.html", "/watch?v=video");
+    enable("hide-recommendations");
+    expect(isHidden(".player-middle-controls-prev-next-button:not(.icon-disable)")).toBe(true);
+    expect(isHidden(".endscreen-replay-button")).toBe(false);
+  });
+
+  it("keeps the next video button in playlists and mixes", () => {
+    loadFixture("watch-endscreen.html", "/watch?v=video&list=RDvideo");
+    enable("hide-recommendations");
+    expect(isHidden(".player-middle-controls-prev-next-button:not(.icon-disable)")).toBe(false);
+  });
+
+  it("hides end screen elements and cards of creators (older markup)", () => {
+    loadFixture("watch.html", "/watch?v=video");
+    const player = document.querySelector(".html5-video-player");
+    for (const name of ["ytp-ce-element", "ytp-cards-teaser", "ytp-cards-button"]) {
+      const element = document.createElement("div");
+      element.className = name;
+      player?.append(element);
+    }
+    enable("hide-recommendations");
+    for (const name of ["ytp-ce-element", "ytp-cards-teaser", "ytp-cards-button"]) {
+      expect(isHidden(`.${name}`)).toBe(true);
+    }
+  });
+
   it("shows everything while the setting is off", () => {
     loadFixture("watch.html", "/watch?v=video");
     enable();

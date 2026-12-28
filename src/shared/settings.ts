@@ -64,7 +64,7 @@ export const settingDefinitions = [
     section: "lists",
     key: "hide-recommendations",
     label: "Hide recommendations",
-    description: "No video feed on the home page and no related videos below the video you are watching.",
+    description: "No video feed on the home page, no related videos below the video and no next video at its end. Playlists and mixes keep their next button.",
     defaultValue: true,
   },
   {
