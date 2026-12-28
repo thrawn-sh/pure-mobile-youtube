@@ -18,9 +18,8 @@ describe("manifest", () => {
     expect(manifest.homepage_url).toBe("https://code.shadowhunt.de/open-source/pure-mobile-youtube");
   });
 
-  it("has the version of package.json and of the changelog", () => {
+  it("has the version of package.json", () => {
     const packageVersion = (JSON.parse(readFileSync("package.json", "utf8")) as { version: string }).version;
     expect(manifest.version).toBe(packageVersion);
-    expect(readFileSync("CHANGELOG.md", "utf8")).toContain(`## ${packageVersion} `);
   });
 });

@@ -93,10 +93,10 @@ video. Nothing is sent: the file stays on the device until it is shared.
 
 Every release gets a new version, the same in `package.json` (`npm version
 <x.y.z> --no-git-tag-version`, which updates `package-lock.json` too) and
-`static/manifest.json`, and a section in [CHANGELOG.md](CHANGELOG.md); a
-unit test checks that the three agree. Firefox installs only signed
-packages, so the `.xpi` from `mise run package` is signed through
-addons.mozilla.org.
+`static/manifest.json`; a unit test checks that they agree. The release
+notes on addons.mozilla.org are written from the commits since the last
+release. Firefox installs only signed packages, so the `.xpi` from `mise
+run package` is signed through addons.mozilla.org.
 
 ## Privacy
 
