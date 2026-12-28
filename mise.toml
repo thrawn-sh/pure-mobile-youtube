@@ -28,6 +28,11 @@ run = "npm run package"
 description = "Pack the sources of the commit, with its version, for the review on addons.mozilla.org"
 run = "npm run source"
 
+[tasks.sign]
+description = "Submit the build and its source archive to addons.mozilla.org for signing, after reproducible (needs WEB_EXT_API_KEY and WEB_EXT_API_SECRET)"
+usage = 'arg "[channel]" default="unlisted" help="unlisted or listed"'
+run = 'node scripts/sign.mjs "$usage_channel"'
+
 [tasks.review-environment]
 description = "Compare node and npm with the review environment of addons.mozilla.org (needs the network)"
 run = "node scripts/check-review-environment.mjs"

@@ -1,0 +1,94 @@
+name: Release pure-mobile-youtube
+
+# by hand only (Actions, this workflow, Run workflow): builds the last
+# commit of main, submits it to addons.mozilla.org for signing and attaches
+# the signed .xpi and the source archive to a release named after its version
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel on addons.mozilla.org: unlisted (signed, not in the catalogue) or listed (in the catalogue, after its review)"
+        type: choice
+        options: [unlisted, listed]
+        default: unlisted
+
+permissions:
+  contents: write
+
+# one release at a time, none cancelled half way through the submission
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  Release:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: node-lts
+    timeout-minutes: 30
+    env:
+      npm_config_cache: ${{ github.workspace }}/.npm
+    steps:
+      # the full history: the version is counted from the commits of the day
+      - name: Checkout
+        uses: actions/checkout@main
+        with:
+          fetch_depth: "0"
+
+      - name: Secret scan
+        uses: actions/secret-scan@main
+
+      - name: Setup mise
+        uses: actions/setup-mise@main
+        with:
+          tools: node
+
+      - name: Hash lockfile
+        id: lock
+        run: echo "hash=$(cat package-lock.json mise.toml | sha256sum | cut -d' ' -f1)" >> "${GITHUB_OUTPUT}"
+
+      - name: Restore cache
+        uses: actions/cache@main
+        with:
+          action: restore
+          path: .npm
+          key: npm-${{ steps.lock.outputs.hash }}
+
+      - name: Install dependencies
+        run: mise run install
+
+      - name: Lint
+        run: mise run lint
+
+      - name: Test
+        run: mise run test
+
+      # leaves dist/, the .xpi and the source archive of the commit
+      - name: Reproducible build
+        run: mise run reproducible
+
+      - name: Version
+        id: version
+        run: echo "version=$(node -p "require('./dist/manifest.json').version")" >> "${GITHUB_OUTPUT}"
+
+      - name: Sign on addons.mozilla.org
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+        run: mise run sign "${{ inputs.channel }}"
+
+      - name: Release the signed .xpi
+        uses: actions/upload-release@main
+        with:
+          file: artifacts/pure-mobile-youtube-${{ steps.version.outputs.version }}-signed.xpi
+          name: pure-mobile-youtube-${{ steps.version.outputs.version }}.xpi
+          tag: ${{ steps.version.outputs.version }}
+          title: Pure Mobile for YouTube ${{ steps.version.outputs.version }}
+          prerelease: "false"
+
+      - name: Release the source archive
+        uses: actions/upload-release@main
+        with:
+          file: artifacts/pure-mobile-youtube-${{ steps.version.outputs.version }}-source.zip
+          tag: ${{ steps.version.outputs.version }}
+          title: Pure Mobile for YouTube ${{ steps.version.outputs.version }}
+          prerelease: "false"

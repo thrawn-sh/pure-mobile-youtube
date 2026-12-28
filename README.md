@@ -17,6 +17,7 @@ mise run test         # unit tests against DOM fixtures
 mise run package      # unsigned .xpi in artifacts/
 mise run source       # source archive for the review on addons.mozilla.org
 mise run reproducible # build three times, compare the checksums
+mise run sign         # submit to addons.mozilla.org for signing (see Releasing)
 ```
 
 Checks against the live m.youtube.com and the capture of the test fixtures
@@ -102,8 +103,26 @@ video. Nothing is sent: the file stays on the device until it is shared.
 A release is the `.xpi` of a commit, with the version the build takes from
 that commit, and its source archive (`mise run source`) for the review. The
 release notes on addons.mozilla.org are written from the commits since the last
-release. Firefox installs only signed packages, so the `.xpi` from `mise
-run package` is signed through addons.mozilla.org.
+release. Firefox installs only signed packages, so the `.xpi` is signed
+through addons.mozilla.org.
+
+The upload is a manual step: the workflow `.gitea/workflows/release.yml`
+runs only when started by hand (Actions, Release pure-mobile-youtube, Run
+workflow) and only on `main`. It builds the last commit as CI does, submits
+it with its source archive for signing (`mise run sign`, through
+`web-ext sign`), waits up to 15 minutes for the signed `.xpi` and
+attaches it and the source archive to a Gitea release named after the
+version. Its input chooses the channel:
+
+- `unlisted` (default): signed without a place in the catalogue, installed
+  from the release; Mozilla may still review it later
+- `listed`: in the catalogue after its review; the first listed version
+  needs a description, categories and a licence on addons.mozilla.org
+
+The workflow needs the API key of addons.mozilla.org (Developer Hub, Manage
+API Keys) as the repository secrets `AMO_API_KEY` (JWT issuer) and
+`AMO_API_SECRET` (JWT secret). addons.mozilla.org takes at most 24 new
+versions a day per account, and each version only once.
 
 ## Privacy
 
@@ -133,6 +152,7 @@ loads no remote code; its only permissions are that storage and
 - `tests/fixtures/` reduced captures of m.youtube.com for the tests
 - `e2e/` checks against the live m.youtube.com, capture of the fixtures
 - `static/` manifest, HTML and CSS, copied to `dist/` unchanged
+- `scripts/sign.mjs` submission to addons.mozilla.org for signing
 - `scripts/build.mjs` esbuild bundling, not minified (readable for the
   addons.mozilla.org source review)
 
