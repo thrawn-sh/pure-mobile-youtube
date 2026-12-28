@@ -12,7 +12,7 @@ function addMarkup(html: string): void {
 }
 
 describe("older markup", () => {
-  it("hides like, dislike and subscribe of the older action bar and channel row", () => {
+  it("hides like and dislike of the older action bar, not subscribe in the channel row", () => {
     loadFixture("watch.html", "/watch?v=video");
     addMarkup(
       "<ytm-slim-owner-renderer><ytm-subscribe-button-renderer></ytm-subscribe-button-renderer></ytm-slim-owner-renderer>" +
@@ -20,10 +20,10 @@ describe("older markup", () => {
         "<dislike-button-view-model></dislike-button-view-model><button-view-model id=\"share\"></button-view-model>" +
         "</ytm-slim-video-action-bar-renderer>",
     );
-    enable("hide-like-subscribe");
+    enable("hide-likes");
     expect(isHidden("ytm-slim-video-action-bar-renderer like-button-view-model")).toBe(true);
     expect(isHidden("ytm-slim-video-action-bar-renderer dislike-button-view-model")).toBe(true);
-    expect(isHidden("ytm-subscribe-button-renderer")).toBe(true);
+    expect(isHidden("ytm-subscribe-button-renderer")).toBe(false);
     expect(isHidden("#share")).toBe(false);
   });
 

@@ -5,7 +5,7 @@
 ### Added
 
 - Stable volume is switched on when a video starts.
-- Like, dislike and subscribe below the video can be hidden.
+- Like and dislike below the video can be hidden; subscribe stays.
 - The countdown to the next video at the end of a video is cancelled.
 - Shorts can be hidden, and a Short opens in the normal player.
 - Promotions for the YouTube app can be hidden.

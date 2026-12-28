@@ -74,8 +74,8 @@ Both scripts start the same way (`session.mjs`):
 6. Checks subtitles (`getOption("captions", "track")`), the autoplay switch
    (`player-autonav-toggle button[aria-pressed]`), stable volume
    (`getDrcUserPreference()` is 1), the comments box
-   (`yt-video-metadata-carousel-view-model`), like, dislike and subscribe in
-   the action bar below the video, and that share stays visible (the action
+   (`yt-video-metadata-carousel-view-model`), like and dislike in the action
+   bar below the video, and that subscribe and share stay visible (the action
    buttons at opacity 1), the "App öffnen" button in the top bar, related videos, the
    comments teaser and the video metadata. Reads the video id from the
    player's `getVideoData()`. Sets the speed to 1.5 with
@@ -129,7 +129,8 @@ commenters, no channel handles and no video ids remain.
 | Watch: related videos hidden | pass | fail |
 | Watch: comments teaser hidden | pass | fail |
 | Watch: comments box hidden | pass | fail |
-| Watch: like, dislike, subscribe hidden | pass | fail |
+| Watch: like, dislike hidden | pass | fail |
+| Watch: subscribe button visible | pass | pass |
 | Watch: share button visible | pass | pass |
 | Watch: open app button hidden | pass | fail |
 | Watch: video metadata visible | pass | pass |

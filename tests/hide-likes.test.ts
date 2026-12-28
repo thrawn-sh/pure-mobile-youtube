@@ -2,22 +2,23 @@ import { describe, expect, it } from "vitest";
 import { enable, isHidden, loadFixture } from "./content-helpers";
 
 const actionBar = "yt-compactify-video-action-bar-view-model";
-const hidden = ["like-button-view-model", "dislike-button-view-model", "yt-subscribe-button-view-model"];
+const hidden = ["like-button-view-model", "dislike-button-view-model"];
 
-describe("hide like and subscribe", () => {
-  it("hides like, dislike and subscribe below the video", () => {
+describe("hide likes", () => {
+  it("hides like and dislike below the video", () => {
     loadFixture("watch.html", "/watch?v=video");
-    enable("hide-like-subscribe");
+    enable("hide-likes");
     for (const button of hidden) {
       expect(isHidden(`${actionBar} ${button}`)).toBe(true);
     }
   });
 
-  it("keeps the channel avatar, share and the overflow menu", () => {
+  it("keeps the channel avatar, subscribe, share and the overflow menu", () => {
     loadFixture("watch.html", "/watch?v=video");
-    enable("hide-like-subscribe");
+    enable("hide-likes");
     expect(isHidden(actionBar)).toBe(false);
     expect(isHidden(`${actionBar} yt-channel-bar-header-view-model`)).toBe(false);
+    expect(isHidden(`${actionBar} yt-subscribe-button-view-model`)).toBe(false);
     expect(isHidden(`${actionBar} .ytCompactifyVideoActionBarViewModelActionButtons > button-view-model`)).toBe(false);
     expect(isHidden(`${actionBar} yt-overflow-menu-button-view-model`)).toBe(false);
     expect(isHidden("yt-video-metadata-view-model")).toBe(false);
@@ -41,7 +42,7 @@ describe("hide like and subscribe", () => {
 
   it("shows share and the overflow menu while the action bar waits to measure", () => {
     const buttons = waitingActionButtons();
-    enable("hide-like-subscribe");
+    enable("hide-likes");
     expect(getComputedStyle(buttons).opacity).toBe("1");
     expect(getComputedStyle(buttons).pointerEvents).toBe("auto");
   });

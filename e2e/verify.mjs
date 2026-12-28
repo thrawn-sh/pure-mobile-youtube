@@ -70,9 +70,10 @@ try {
   check("watch: related videos hidden", (await visibleCount('ytm-item-section-renderer[section-identifier="related-items"] ytm-video-with-context-renderer')) === 0);
   check("watch: comments teaser hidden", (await visibleCount("comments-entry-point-teaser-view-model")) === 0);
   check("watch: comments box hidden", (await visibleCount("yt-video-metadata-carousel-view-model")) === 0);
-  for (const button of ["like-button-view-model", "dislike-button-view-model", "yt-subscribe-button-view-model"]) {
+  for (const button of ["like-button-view-model", "dislike-button-view-model"]) {
     check(`watch: ${button} hidden`, (await visibleCount(`yt-compactify-video-action-bar-view-model ${button}`)) === 0);
   }
+  check("watch: subscribe button visible", (await visibleCount("yt-compactify-video-action-bar-view-model yt-subscribe-button-view-model")) > 0);
   // the action bar hides its buttons with opacity until it has measured them
   const actionButtonsOpacity = await page.evaluate(() => {
     const buttons = document.querySelector(".ytCompactifyVideoActionBarViewModelActionButtons");

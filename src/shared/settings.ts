@@ -73,9 +73,9 @@ export const settingDefinitions = [
   {
     kind: "switch",
     section: "distractions",
-    key: "hide-like-subscribe",
-    label: "Hide like and subscribe",
-    description: "Removes the like, dislike and subscribe buttons below the video. Share and the other buttons stay.",
+    key: "hide-likes",
+    label: "Hide likes",
+    description: "Removes the like and dislike buttons below the video. Subscribe, share and the other buttons stay.",
     defaultValue: true,
   },
   {

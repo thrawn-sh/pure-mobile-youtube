@@ -61,16 +61,14 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
     // "Shorts" is a name that YouTube does not translate in most languages
     { selector: 'yt-tab-shape[tab-title="Shorts"]' },
   ],
-  "hide-like-subscribe": [
-    // watch page: the action bar below the video; the channel avatar, share
-    // and the overflow menu stay
+  "hide-likes": [
+    // watch page: the action bar below the video; the channel avatar,
+    // subscribe, share and the overflow menu stay
     { selector: "yt-compactify-video-action-bar-view-model like-button-view-model" },
     { selector: "yt-compactify-video-action-bar-view-model dislike-button-view-model" },
-    { selector: "yt-compactify-video-action-bar-view-model yt-subscribe-button-view-model" },
-    // older markup: the action bar and the channel row below the video
+    // older markup: the action bar below the video
     { selector: "ytm-slim-video-action-bar-renderer like-button-view-model" },
     { selector: "ytm-slim-video-action-bar-renderer dislike-button-view-model" },
-    { selector: ".watch-below-the-player ytm-subscribe-button-renderer" },
   ],
   "hide-comments": [
     // watch page: the box below the video with the number of comments
@@ -92,7 +90,7 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
 // stays at opacity 0 ("Unmeasured") until it has measured all its buttons,
 // which never happens once like and dislike have no size.
 export const revealedElements: Partial<Record<SwitchSettingKey, readonly HiddenElement[]>> = {
-  "hide-like-subscribe": [{ selector: "yt-compactify-video-action-bar-view-model .ytCompactifyVideoActionBarViewModelUnmeasured" }],
+  "hide-likes": [{ selector: "yt-compactify-video-action-bar-view-model .ytCompactifyVideoActionBarViewModelUnmeasured" }],
 };
 
 export function attributeName(key: SwitchSettingKey): string {
