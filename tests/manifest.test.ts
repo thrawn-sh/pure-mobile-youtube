@@ -5,6 +5,7 @@ const manifest = JSON.parse(readFileSync("static/manifest.json", "utf8")) as {
   host_permissions: string[];
   content_scripts: { matches: string[] }[];
   homepage_url: string;
+  version: string;
 };
 
 describe("manifest", () => {
@@ -15,5 +16,11 @@ describe("manifest", () => {
 
   it("points to the source code", () => {
     expect(manifest.homepage_url).toBe("https://code.shadowhunt.de/open-source/pure-mobile-youtube");
+  });
+
+  it("has the version of package.json and of the changelog", () => {
+    const packageVersion = (JSON.parse(readFileSync("package.json", "utf8")) as { version: string }).version;
+    expect(manifest.version).toBe(packageVersion);
+    expect(readFileSync("CHANGELOG.md", "utf8")).toContain(`## ${packageVersion} `);
   });
 });

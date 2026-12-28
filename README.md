@@ -65,6 +65,15 @@ npm run start:android   # Firefox for Android via adb, see web-ext docs
 For Android, enable USB debugging on the device and remote debugging in
 Firefox for Android, then pass `--android-device=<id>` (from `adb devices`).
 
+## Releasing
+
+Every release gets a new version, the same in `package.json` (`npm version
+<x.y.z> --no-git-tag-version`, which updates `package-lock.json` too) and
+`static/manifest.json`, and a section in [CHANGELOG.md](CHANGELOG.md); a
+unit test checks that the three agree. Firefox installs only signed
+packages, so the `.xpi` from `mise run package` is signed through
+addons.mozilla.org.
+
 ## Privacy
 
 The extension keeps its settings in Firefox's extension storage on the
