@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pure Mobile for YouTube",
-  "homepage_url": "https://code.shadowhunt.de/open-source/pure-mobile-youtube",
+  "homepage_url": "https://github.com/thrawn-sh/pure-mobile-youtube",
   "description": "m.youtube.com without distractions: no recommendations, Shorts, comments or autoplay.",
   "browser_specific_settings": {
     "gecko": {

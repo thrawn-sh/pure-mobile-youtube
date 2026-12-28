@@ -16,7 +16,7 @@ describe("manifest", () => {
   });
 
   it("points to the source code", () => {
-    expect(manifest.homepage_url).toBe("https://code.shadowhunt.de/open-source/pure-mobile-youtube");
+    expect(manifest.homepage_url).toBe("https://github.com/thrawn-sh/pure-mobile-youtube");
   });
 
   it("has no version of its own: the build takes it from the commit", () => {

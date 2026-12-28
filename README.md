@@ -4,6 +4,13 @@ Firefox extension for a distraction-free mobile YouTube (`m.youtube.com`),
 primarily for Firefox for Android. Not affiliated with or endorsed by
 YouTube or Google; YouTube is a trademark of Google LLC.
 
+## Repository
+
+Developed on a private Gitea, which mirrors every push to
+https://github.com/thrawn-sh/pure-mobile-youtube. Problems and questions
+go to the issues there (“Report a problem” on the options page links to
+them).
+
 ## Development
 
 Requirements: [mise](https://mise.jdx.dev/).
@@ -56,7 +63,7 @@ The same commit gives the same `.xpi`, byte for byte:
 To check a published `.xpi` against the sources:
 
 ```sh
-git clone https://code.shadowhunt.de/open-source/pure-mobile-youtube.git
+git clone https://github.com/thrawn-sh/pure-mobile-youtube.git
 cd pure-mobile-youtube
 git checkout <commit>
 mise install
@@ -96,7 +103,9 @@ save a debug report”). It saves `pure-mobile-for-youtube-debug-<time>.json` to
 
 The report contains no texts, titles, names or links from the page and not
 what was searched for; of the user it contains only the id of the open
-video. Nothing is sent: the file stays on the device until it is shared.
+video. Nothing is sent: the file stays on the device until it is shared,
+for example with a report at
+https://github.com/thrawn-sh/pure-mobile-youtube/issues.
 
 ## Releasing
 
