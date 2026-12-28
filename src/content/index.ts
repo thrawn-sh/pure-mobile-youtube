@@ -1,6 +1,7 @@
 import { defaultSettings, loadSettings, onSettingsChanged, settingDefinitions, type Settings } from "../shared/settings";
 import { AutoplayBlocker } from "./autoplay";
 import { listenForDebugReport } from "./debug-report";
+import { dimStyleSheet, trackPlayback } from "./dim";
 import { PlayerControl } from "./player";
 import { attributeName, hiddenElementsStyleSheet } from "./hidden-elements";
 import { landscapeStyleSheet } from "./landscape";
@@ -11,7 +12,7 @@ import { ShortsRedirect } from "./shorts";
 export function installStyleSheet(): void {
   const style = document.createElement("style");
   style.id = "pure-mobile-youtube";
-  style.textContent = `${hiddenElementsStyleSheet()}\n\n${landscapeStyleSheet()}`;
+  style.textContent = `${hiddenElementsStyleSheet()}\n\n${dimStyleSheet()}\n\n${landscapeStyleSheet()}`;
   // At document_start <head> does not exist yet; <html> accepts the
   // <style> element and the browser applies it all the same.
   document.documentElement.append(style);
@@ -59,6 +60,7 @@ export function start(): void {
     controls.shortsRedirect.check(pathname);
     controls.homeRedirect.check(pathname);
   });
+  trackPlayback();
   void loadSettings().then((settings) => applySettings(settings, controls));
   onSettingsChanged((settings) => applySettings(settings, controls));
   listenForDebugReport();

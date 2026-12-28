@@ -22,6 +22,8 @@ export const hiddenElements: Record<SwitchSettingKey, readonly HiddenElement[]> 
     // watch page: related videos below the video
     { selector: 'ytm-item-section-renderer[section-identifier="related-items"]', page: "watch" },
   ],
+  // greyed out, not hidden: dim.ts
+  "dim-recommendations": [],
   "disable-captions": [],
   "original-audio": [],
   "stable-volume": [],

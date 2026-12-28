@@ -65,6 +65,14 @@ export const settingDefinitions = [
   {
     kind: "switch",
     section: "distractions",
+    key: "dim-recommendations",
+    label: "Dim related videos while playing",
+    description: "With recommendations shown, the related videos below the video turn grey while it plays.",
+    defaultValue: true,
+  },
+  {
+    kind: "switch",
+    section: "distractions",
     key: "start-on-subscriptions",
     label: "Start on subscriptions",
     description: "YouTube opens your subscriptions instead of the home page, also from the logo. Without signing in, that page stays empty.",
