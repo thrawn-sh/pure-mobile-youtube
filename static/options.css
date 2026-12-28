@@ -214,6 +214,38 @@ footer a:focus-visible {
   outline-offset: 2px;
 }
 
+/* the recommendation below the settings, headed like a group */
+.recommendation {
+  margin: 0 0 24px;
+}
+
+.recommendation h2 {
+  margin: 0;
+  padding: 0 4px 8px;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.install {
+  flex: none;
+  min-height: var(--touch-target);
+  padding: 0 20px;
+  border-radius: calc(var(--touch-target) / 2);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+  line-height: var(--touch-target);
+  text-decoration: none;
+}
+
+.install:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .switch,
   .switch::after {
