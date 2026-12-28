@@ -135,14 +135,6 @@ export const settingDefinitions = [
     defaultValue: true,
   },
   {
-    kind: "switch",
-    section: "player",
-    key: "landscape-video-only",
-    label: "Video only when sideways",
-    description: "Turned sideways on a touch screen, the video fills the screen and everything else is hidden.",
-    defaultValue: true,
-  },
-  {
     kind: "choice",
     section: "player",
     key: "playback-speed",
@@ -166,6 +158,14 @@ export const settingDefinitions = [
     description: "Or the next lower quality the video offers. Auto leaves it to YouTube.",
     choices: qualityChoices,
     defaultValue: "auto",
+  },
+  {
+    kind: "switch",
+    section: "player",
+    key: "landscape-video-only",
+    label: "Video only when sideways",
+    description: "Turned sideways on a touch screen, the video fills the screen and everything else is hidden.",
+    defaultValue: true,
   },
 ] as const satisfies readonly SettingDefinition[];
 
