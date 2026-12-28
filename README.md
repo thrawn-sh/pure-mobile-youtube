@@ -30,8 +30,11 @@ data center addresses to log in.
 
 The same commit gives the same `.xpi`, byte for byte:
 
-- node is pinned in `mise.toml`, every npm package exactly in
-  `package-lock.json` (`npm ci`)
+- node is pinned in `mise.toml`, to the version of the environment in which
+  addons.mozilla.org rebuilds the source code of an add-on for review
+  (Node 24.14.0 with npm 11.9.0, see [source code
+  submission](https://extensionworkshop.com/documentation/publish/source-code-submission/));
+  every npm package is pinned exactly in `package-lock.json` (`npm ci`)
 - esbuild bundles without minifying and gives the same `dist/` for the same
   sources
 - `scripts/package.mjs` packs `dist/` with fflate (pure JavaScript, so the

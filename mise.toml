@@ -1,6 +1,6 @@
 [tools]
 betterleaks = "2.0.3"
-node = "26.15.1"
+node = "24.14.0"
 
 [tasks.install]
 description = "Install the pinned dependencies from package-lock.json"
