@@ -108,13 +108,13 @@ try {
   });
   check("player: setPlaybackRate sets the speed", speed === "player 1.5, video 1.5", speed);
 
-  // Firefox for desktop has no navigator.connection, so the extension uses
-  // the quality for mobile data, 144p by default
+  // the quality defaults to Auto: the player picks it, as without the
+  // extension (360p here)
   const quality = await page.evaluate(() => {
     const player = document.querySelector(".html5-video-player");
-    return { current: player.getPlaybackQuality?.(), available: [...(player.getAvailableQualityLevels?.() ?? [])].join(","), connection: "connection" in navigator };
+    return { current: player.getPlaybackQuality?.(), available: [...(player.getAvailableQualityLevels?.() ?? [])].join(",") };
   });
-  check("watch: quality 144p on mobile data", quality.current === "tiny", `${quality.current} of ${quality.available}, navigator.connection ${quality.connection}`);
+  check("watch: quality left to the player", quality.current !== "tiny", `${quality.current} of ${quality.available}`);
 
   // turned sideways: the video fills the screen, nothing else shows
   await page.setViewport({ width: mobileViewport.height, height: mobileViewport.width });

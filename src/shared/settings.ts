@@ -159,20 +159,14 @@ export const settingDefinitions = [
   {
     kind: "choice",
     section: "quality",
-    key: "quality-wifi",
-    label: "On Wi-Fi",
-    description: "Or the next lower quality the video offers.",
+    key: "quality",
+    label: "Video quality",
+    // Firefox for Android does not tell pages whether it is on Wi-Fi or
+    // mobile data (navigator.connection was removed in Firefox 99), so one
+    // quality applies on every network.
+    description: "Or the next lower quality the video offers. Auto leaves it to YouTube.",
     choices: qualityChoices,
-    defaultValue: "hd720",
-  },
-  {
-    kind: "choice",
-    section: "quality",
-    key: "quality-cellular",
-    label: "On mobile data",
-    description: "Also used when the network is unknown.",
-    choices: qualityChoices,
-    defaultValue: "tiny",
+    defaultValue: "auto",
   },
 ] as const satisfies readonly SettingDefinition[];
 

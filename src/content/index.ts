@@ -34,8 +34,7 @@ export function applySettings(settings: Settings, controls?: Controls): void {
     originalAudio: settings["original-audio"],
     stableVolume: settings["stable-volume"],
     playbackSpeed: settings["playback-speed"],
-    qualityOnWifi: settings["quality-wifi"],
-    qualityOnCellular: settings["quality-cellular"],
+    quality: settings.quality,
   });
 }
 

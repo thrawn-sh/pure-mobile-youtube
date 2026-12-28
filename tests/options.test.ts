@@ -55,19 +55,18 @@ describe("options page", () => {
 
   it("shows many choices as a picker and saves the quality name", async () => {
     const selects = [...form.querySelectorAll("select")];
-    expect(selects).toHaveLength(2);
-    const [wifi, cellular] = selects;
-    expect(wifi?.selectedOptions[0]?.textContent).toBe("720p");
-    expect(cellular?.selectedOptions[0]?.textContent).toBe("144p");
-    if (cellular !== undefined) {
-      cellular.value = String([...cellular.options].findIndex((option) => option.textContent === "360p"));
-      cellular.dispatchEvent(new Event("change"));
+    expect(selects).toHaveLength(1);
+    const [quality] = selects;
+    expect(quality?.selectedOptions[0]?.textContent).toBe("Auto");
+    if (quality !== undefined) {
+      quality.value = String([...quality.options].findIndex((option) => option.textContent === "360p"));
+      quality.dispatchEvent(new Event("change"));
     }
-    expect(await stored("quality-cellular")).toBe("medium");
+    expect(await stored("quality")).toBe("medium");
   });
 
   it("shows stored values", async () => {
-    await browser.storage.local.set({ "hide-comments": false, "playback-speed": 2, "quality-wifi": "hd1080" });
+    await browser.storage.local.set({ "hide-comments": false, "playback-speed": 2, quality: "hd1080" });
     form.remove();
     await render();
     const comments = form.querySelector<HTMLInputElement>('[aria-labelledby="label-hide-comments"]');

@@ -81,8 +81,8 @@ Both scripts start the same way (`session.mjs`):
    player's `getVideoData()`. Sets the speed to 1.5 with
    the player's `setPlaybackRate()` and reads it back from the player and the
    `<video>` element, then sets it back to 1. Reads the quality
-   (`getPlaybackQuality()`): Firefox for desktop has no `navigator.connection`,
-   so the extension uses the quality for mobile data, 144p (`tiny`) by default.
+   (`getPlaybackQuality()`): the setting defaults to Auto, so the player
+   picks it as without the extension, not 144p (`tiny`).
 7. Turns the viewport sideways (915 × 412), waits 2 s and checks
    that the player container covers the whole screen (`elementFromPoint` in
    all four corners) and that the video is fully visible and as large as
@@ -135,7 +135,7 @@ commenters, no channel handles and no video ids remain.
 | Watch: video metadata visible | pass | pass |
 | Player: `setPlaybackRate` sets the speed | pass | pass |
 | Player: `getVideoData` reports the video | pass | pass |
-| Watch: quality 144p on mobile data | pass | fail, `medium` (360p) |
+| Watch: quality left to the player | pass | pass, `medium` (360p) |
 | Sideways: player covers the screen | pass | fail |
 | Sideways: whole video visible, as large as fits | pass | fail, cut off at the bottom |
 | Sideways: player menu above the video | pass | pass |
@@ -156,8 +156,9 @@ Not covered:
 - **Playback speed through the extension**: the setting defaults to 1×, and
   the scripts cannot change the extension's storage, so only the player
   method it relies on is checked, not a run with 1.5× or 2× selected.
-- **Quality on Wi-Fi**: `navigator.connection` exists in Firefox for Android
-  only, so the desktop Firefox here always takes the mobile data path.
+- **A chosen quality**: the setting defaults to Auto, and the scripts cannot
+  change the extension's storage, so a run with a chosen quality is not
+  checked; the unit tests cover it.
 - **Player settings opened by the user**: the extension stops enforcing for
   that video once `.player-settings-icon` or `ytm-closed-captioning-button`
   is tapped; seen on the live site, covered by unit tests only.

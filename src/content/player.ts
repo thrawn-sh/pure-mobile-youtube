@@ -1,5 +1,4 @@
 import { qualityChoices, type Quality } from "../shared/settings";
-import { networkKind } from "./network";
 
 // Controls the player of m.youtube.com through the methods the page attaches
 // to the player element. These methods are internal to YouTube and not
@@ -42,8 +41,7 @@ export interface PlayerOptions {
   readonly originalAudio: boolean;
   readonly stableVolume: boolean;
   readonly playbackSpeed: number;
-  readonly qualityOnWifi: Quality;
-  readonly qualityOnCellular: Quality;
+  readonly quality: Quality;
 }
 
 // The player picks subtitles, the audio track, the speed and the quality
@@ -228,8 +226,7 @@ export class PlayerControl {
     originalAudio: false,
     stableVolume: false,
     playbackSpeed: 1,
-    qualityOnWifi: "auto",
-    qualityOnCellular: "auto",
+    quality: "auto",
   };
   #enforcedVideo: string | undefined;
   #enforcementEnded = false;
@@ -306,7 +303,7 @@ export class PlayerControl {
       switchOnStableVolume(api);
     }
     setPlaybackSpeed(api, video, this.#options.playbackSpeed);
-    setQuality(api, networkKind() === "wifi" ? this.#options.qualityOnWifi : this.#options.qualityOnCellular);
+    setQuality(api, this.#options.quality);
   }
 
   #countPlayback(time: number): void {

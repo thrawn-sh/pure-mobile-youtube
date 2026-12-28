@@ -92,16 +92,6 @@ class PlayerApiFake {
   }
 }
 
-// navigator.connection as in Firefox for Android; undefined removes it, as
-// in Firefox for desktop.
-function setNetwork(type: string | undefined): void {
-  if (type === undefined) {
-    Reflect.deleteProperty(navigator, "connection");
-  } else {
-    Object.defineProperty(navigator, "connection", { value: { type }, configurable: true });
-  }
-}
-
 function video(): HTMLVideoElement {
   const element = document.querySelector("video");
   if (element === null) {
@@ -139,7 +129,7 @@ describe("player", () => {
     disableCaptions: boolean,
     originalAudio: boolean,
     playbackSpeed = 1,
-    more: { qualityOnWifi?: Quality; qualityOnCellular?: Quality; stableVolume?: boolean } = {},
+    more: { quality?: Quality; stableVolume?: boolean } = {},
   ): void => {
     control = new PlayerControl();
     control.setOptions({
@@ -147,15 +137,13 @@ describe("player", () => {
       originalAudio,
       playbackSpeed,
       stableVolume: more.stableVolume ?? false,
-      qualityOnWifi: more.qualityOnWifi ?? "auto",
-      qualityOnCellular: more.qualityOnCellular ?? "auto",
+      quality: more.quality ?? "auto",
     });
   };
 
   beforeEach(() => loadFixture("watch.html", "/watch?v=abc"));
   afterEach(() => {
-    control?.setOptions({ disableCaptions: false, originalAudio: false, stableVolume: false, playbackSpeed: 1, qualityOnWifi: "auto", qualityOnCellular: "auto" });
-    setNetwork(undefined);
+    control?.setOptions({ disableCaptions: false, originalAudio: false, stableVolume: false, playbackSpeed: 1, quality: "auto" });
     control = undefined;
   });
 
@@ -417,38 +405,18 @@ describe("player", () => {
     expect(video().playbackRate).toBe(1.5);
   });
 
-  it("uses the Wi-Fi quality on Wi-Fi", () => {
+  it("sets the chosen quality", () => {
     const api = new PlayerApiFake();
     attachPlayer(api);
-    setNetwork("wifi");
-    createControl(false, false, 1, { qualityOnWifi: "hd720", qualityOnCellular: "tiny" });
+    createControl(false, false, 1, { quality: "hd720" });
     play();
     expect(api.quality).toBe("hd720");
-  });
-
-  it("uses the mobile data quality on mobile data", () => {
-    const api = new PlayerApiFake();
-    attachPlayer(api);
-    setNetwork("cellular");
-    createControl(false, false, 1, { qualityOnWifi: "hd720", qualityOnCellular: "tiny" });
-    play();
-    expect(api.quality).toBe("tiny");
-  });
-
-  it("uses the mobile data quality when the network is unknown", () => {
-    const api = new PlayerApiFake();
-    attachPlayer(api);
-    setNetwork(undefined);
-    createControl(false, false, 1, { qualityOnWifi: "hd720", qualityOnCellular: "tiny" });
-    play();
-    expect(api.quality).toBe("tiny");
   });
 
   it("leaves the quality to the player on auto", () => {
     const api = new PlayerApiFake();
     attachPlayer(api);
-    setNetwork("wifi");
-    createControl(false, false, 1, { qualityOnWifi: "auto" });
+    createControl(false, false, 1, { quality: "auto" });
     play();
     expect(api.quality).toBe("hd1080");
   });
