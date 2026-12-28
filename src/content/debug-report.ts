@@ -137,7 +137,7 @@ export async function buildDebugReport(): Promise<object> {
     }
   }
   return {
-    report: "pure-mobile-youtube debug report",
+    report: "Pure Mobile for YouTube debug report",
     version: browser.runtime.getManifest().version,
     createdAt: new Date().toISOString(),
     browser: {
@@ -179,7 +179,7 @@ function saveFile(name: string, text: string): void {
 export async function saveDebugReport(): Promise<void> {
   const report = await buildDebugReport();
   const time = new Date().toISOString().slice(0, 19).replaceAll(":", "-");
-  saveFile(`pure-mobile-youtube-debug-${time}.json`, JSON.stringify(report, null, 2));
+  saveFile(`pure-mobile-for-youtube-debug-${time}.json`, JSON.stringify(report, null, 2));
 }
 
 export function listenForDebugReport(): void {

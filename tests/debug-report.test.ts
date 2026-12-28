@@ -62,7 +62,7 @@ describe("debug report", () => {
     });
     fake().clickAction({ id: fake().contentScriptTab });
     await vi.waitFor(() => expect(downloads).toHaveLength(1));
-    expect(downloads[0]).toMatch(/^pure-mobile-youtube-debug-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.json blob:report in page: false$/);
+    expect(downloads[0]).toMatch(/^pure-mobile-for-youtube-debug-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.json blob:report in page: false$/);
     expect(JSON.parse((await saved?.text()) ?? "{}").page.videoId).toBe("abcdefghijk");
   });
 
