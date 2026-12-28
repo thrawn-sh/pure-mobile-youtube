@@ -1,6 +1,5 @@
 {
   "name": "pure-mobile-youtube",
-  "version": "0.2.0",
   "description": "Firefox extension for a distraction-free mobile YouTube",
   "license": "GPL-3.0-or-later",
   "private": true,
