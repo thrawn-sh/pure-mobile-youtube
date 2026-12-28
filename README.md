@@ -6,10 +6,12 @@ YouTube or Google; YouTube is a trademark of Google LLC.
 
 ## Repository
 
-Developed on a private Gitea, which mirrors every push to
-https://github.com/thrawn-sh/pure-mobile-youtube. Problems and questions
-go to the issues there (“Report a problem” on the options page links to
-them).
+Developed on a private Gitea; every push to `main`, and only `main`, goes
+on to the public mirror https://github.com/thrawn-sh/pure-mobile-youtube
+(`.gitea/workflows/mirror.yml`, which gitea-configurator writes and keeps,
+with the secret `MIRROR_TOKEN` of the organization). Problems and
+questions go to the issues there (“Report a problem” on the options page
+links to them).
 
 ## Development
 
