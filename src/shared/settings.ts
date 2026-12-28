@@ -39,8 +39,7 @@ export type Quality = (typeof qualityChoices)[number]["value"];
 
 export const sections = [
   { key: "distractions", title: "Distractions" },
-  { key: "player", title: "Player" },
-  { key: "quality", title: "Quality" },
+  { key: "player", title: "Playback" },
 ] as const;
 
 export type SectionKey = (typeof sections)[number]["key"];
@@ -158,7 +157,7 @@ export const settingDefinitions = [
   },
   {
     kind: "choice",
-    section: "quality",
+    section: "player",
     key: "quality",
     label: "Video quality",
     // Firefox for Android does not tell pages whether it is on Wi-Fi or
