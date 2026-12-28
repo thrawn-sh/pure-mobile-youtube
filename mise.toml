@@ -24,6 +24,10 @@ description = "Build the unsigned .xpi in artifacts/"
 depends = ["lint", "test"]
 run = "npm run package"
 
+[tasks.source]
+description = "Pack the sources of the commit, with its version, for the review on addons.mozilla.org"
+run = "npm run source"
+
 [tasks.review-environment]
 description = "Compare node and npm with the review environment of addons.mozilla.org (needs the network)"
 run = "node scripts/check-review-environment.mjs"

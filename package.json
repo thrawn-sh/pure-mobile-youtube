@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "lint": "web-ext lint --source-dir dist",
     "package": "node scripts/package.mjs",
+    "source": "node scripts/source.mjs",
     "start:android": "web-ext run --source-dir dist --target firefox-android",
     "start:desktop": "web-ext run --source-dir dist --start-url https://m.youtube.com"
   },

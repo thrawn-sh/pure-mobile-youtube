@@ -15,7 +15,8 @@ mise run build        # bundle into dist/
 mise run lint         # tsc type check and web-ext lint
 mise run test         # unit tests against DOM fixtures
 mise run package      # unsigned .xpi in artifacts/
-mise run reproducible # build twice, compare the checksums
+mise run source       # source archive for the review on addons.mozilla.org
+mise run reproducible # build three times, compare the checksums
 ```
 
 Checks against the live m.youtube.com and the capture of the test fixtures
@@ -36,14 +37,20 @@ The same commit gives the same `.xpi`, byte for byte:
   submission](https://extensionworkshop.com/documentation/publish/source-code-submission/));
   `renovate.json` makes Renovate take the node version from that page
   instead of from the node releases, and `mise run review-environment`
-  (also in CI, as a warning) notices when the page changes; every npm package is pinned exactly in
-  `package-lock.json` (`npm ci`)
+  (also in CI, as a warning) notices when the page changes; every npm
+  package is pinned exactly in `package-lock.json` (`npm ci`)
+- the version is not written anywhere: the build takes it from the commit
+  (`scripts/build-info.mjs`), as the date of the commit in UTC and its
+  number on that day (`2026.12.28.5`, without leading zeros, which Firefox
+  does not allow)
 - esbuild bundles without minifying and gives the same `dist/` for the same
   sources
 - `scripts/package.mjs` packs `dist/` with fflate (pure JavaScript, so the
   system's zlib does not matter): files in sorted order, permissions 0644, no
-  directory entries, every file dated to the time of the last commit, or to
-  `SOURCE_DATE_EPOCH` where set (for builds without git history)
+  directory entries, every file dated to the time of the commit
+- without git history, as in the source archive of `mise run source`, the
+  version and the time come from the `build-info.json` in it;
+  `EXTENSION_VERSION` and `SOURCE_DATE_EPOCH` override them
 
 To check a published `.xpi` against the sources:
 
@@ -57,9 +64,10 @@ mise run package
 sha256sum artifacts/*.xpi
 ```
 
-`mise run reproducible` builds twice from scratch, the second time with a
-different umask, time zone and fresh file times, and fails if the checksums
-differ.
+`mise run reproducible` builds three times from scratch: twice from the
+checkout, the second time with a different umask, time zone and fresh file
+times, and once from the source archive, without git history; it fails if
+the checksums differ.
 
 Run the extension:
 
@@ -91,11 +99,9 @@ video. Nothing is sent: the file stays on the device until it is shared.
 
 ## Releasing
 
-Every release gets the date of the release as its version, in
-`static/manifest.json` only: `2027.1.5` (year.month.day, without leading
-zeros, which Firefox does not allow), and `2027.1.5.1` for a further
-release on the same day; a unit test checks the format. The release
-notes on addons.mozilla.org are written from the commits since the last
+A release is the `.xpi` of a commit, with the version the build takes from
+that commit, and its source archive (`mise run source`) for the review. The
+release notes on addons.mozilla.org are written from the commits since the last
 release. Firefox installs only signed packages, so the `.xpi` from `mise
 run package` is signed through addons.mozilla.org.
 

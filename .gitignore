@@ -3,3 +3,4 @@ dist/
 artifacts/
 .cache/
 .npm/
+build-info.json
