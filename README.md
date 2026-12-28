@@ -35,7 +35,8 @@ The same commit gives the same `.xpi`, byte for byte:
   (Node 24.14.0 with npm 11.9.0, see [source code
   submission](https://extensionworkshop.com/documentation/publish/source-code-submission/));
   `renovate.json` makes Renovate take the node version from that page
-  instead of from the node releases; every npm package is pinned exactly in
+  instead of from the node releases, and `mise run review-environment`
+  (also in CI, as a warning) notices when the page changes; every npm package is pinned exactly in
   `package-lock.json` (`npm ci`)
 - esbuild bundles without minifying and gives the same `dist/` for the same
   sources

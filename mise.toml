@@ -24,6 +24,10 @@ description = "Build the unsigned .xpi in artifacts/"
 depends = ["lint", "test"]
 run = "npm run package"
 
+[tasks.review-environment]
+description = "Compare node and npm with the review environment of addons.mozilla.org (needs the network)"
+run = "node scripts/check-review-environment.mjs"
+
 [tasks.reproducible]
 description = "Build the .xpi twice from scratch and compare the checksums"
 run = "scripts/check-reproducible.sh"

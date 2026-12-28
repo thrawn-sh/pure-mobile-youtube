@@ -63,6 +63,11 @@ jobs:
       - name: Reproducible build
         run: mise run reproducible
 
+      # a warning, not a failure: it depends on Mozilla's documentation
+      - name: Review environment of addons.mozilla.org
+        continue-on-error: true
+        run: mise run review-environment
+
       - name: Save cache
         uses: actions/cache@main
         with:
