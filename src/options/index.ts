@@ -40,6 +40,7 @@ function switchRow(definition: SwitchSettingDefinition, value: boolean): HTMLEle
   const checkbox = element("input", "switch");
   checkbox.type = "checkbox";
   checkbox.setAttribute("role", "switch");
+  checkbox.dataset.key = definition.key;
   checkbox.setAttribute("aria-labelledby", labelId);
   checkbox.checked = value;
   checkbox.addEventListener("change", () => {
@@ -95,6 +96,25 @@ function choiceRow(definition: ChoiceSettingDefinition, value: number | string):
   return row;
 }
 
+// A setting with shownWhen follows the switch it depends on, indented
+// below it, and shows only while that switch has the given value.
+function showWhen(row: HTMLElement, definition: SettingDefinition, form: HTMLElement): void {
+  const condition = definition.shownWhen;
+  if (condition === undefined) {
+    return;
+  }
+  const parent = form.querySelector<HTMLInputElement>(`input.switch[data-key="${condition.key}"]`);
+  if (parent === null) {
+    return;
+  }
+  row.classList.add("dependent");
+  const update = (): void => {
+    row.hidden = parent.checked !== condition.value;
+  };
+  update();
+  parent.addEventListener("change", update);
+}
+
 export async function renderSettings(form: HTMLElement): Promise<void> {
   const settings = await loadSettings();
   for (const section of sections) {
@@ -105,11 +125,12 @@ export async function renderSettings(form: HTMLElement): Promise<void> {
       if (definition.section !== section.key) {
         continue;
       }
-      group.append(
+      const row =
         definition.kind === "switch"
           ? switchRow(definition, settings[definition.key])
-          : choiceRow(definition, settings[definition.key]),
-      );
+          : choiceRow(definition, settings[definition.key]);
+      group.append(row);
+      showWhen(row, definition, group);
     }
     fieldset.append(group);
     form.append(fieldset);

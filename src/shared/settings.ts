@@ -3,6 +3,9 @@ interface CommonSettingDefinition<Key extends string> {
   readonly key: Key;
   readonly label: string;
   readonly description?: string;
+  // Shown only while another switch has this value, for a setting that has
+  // no effect otherwise.
+  readonly shownWhen?: { readonly key: string; readonly value: boolean };
 }
 
 export interface SwitchSettingDefinition<Key extends string = string> extends CommonSettingDefinition<Key> {
@@ -38,7 +41,9 @@ export const qualityChoices = [
 export type Quality = (typeof qualityChoices)[number]["value"];
 
 export const sections = [
-  { key: "distractions", title: "Distractions" },
+  { key: "lists", title: "Home and lists" },
+  { key: "watch", title: "Watch page" },
+  { key: "shorts", title: "Shorts" },
   { key: "player", title: "Playback" },
 ] as const;
 
@@ -48,7 +53,7 @@ export type SectionKey = (typeof sections)[number]["key"];
 export const settingDefinitions = [
   {
     kind: "switch",
-    section: "distractions",
+    section: "player",
     key: "disable-autoplay",
     label: "Turn off autoplay",
     description: "When a video ends, the next one does not start by itself.",
@@ -56,7 +61,7 @@ export const settingDefinitions = [
   },
   {
     kind: "switch",
-    section: "distractions",
+    section: "lists",
     key: "hide-recommendations",
     label: "Hide recommendations",
     description: "No video feed on the home page and no related videos below the video you are watching.",
@@ -64,15 +69,16 @@ export const settingDefinitions = [
   },
   {
     kind: "switch",
-    section: "distractions",
+    section: "lists",
     key: "dim-recommendations",
     label: "Dim related videos while playing",
-    description: "With recommendations shown, the related videos below the video turn grey while it plays.",
+    description: "The related videos below the video turn grey while it plays.",
     defaultValue: true,
+    shownWhen: { key: "hide-recommendations", value: false },
   },
   {
     kind: "switch",
-    section: "distractions",
+    section: "lists",
     key: "start-on-subscriptions",
     label: "Start on subscriptions",
     description: "YouTube opens your subscriptions instead of the home page, also from the logo. Without signing in, that page stays empty.",
@@ -80,7 +86,7 @@ export const settingDefinitions = [
   },
   {
     kind: "switch",
-    section: "distractions",
+    section: "watch",
     key: "hide-comments",
     label: "Hide comments",
     description: "Removes the comment preview below the video and the comments themselves.",
@@ -88,7 +94,7 @@ export const settingDefinitions = [
   },
   {
     kind: "switch",
-    section: "distractions",
+    section: "watch",
     key: "hide-likes",
     label: "Hide likes",
     description: "Removes the like and dislike buttons below the video. Subscribe, share and the other buttons stay.",
@@ -96,7 +102,7 @@ export const settingDefinitions = [
   },
   {
     kind: "switch",
-    section: "distractions",
+    section: "shorts",
     key: "hide-shorts",
     label: "Hide Shorts",
     description: "Removes Shorts from search results, channel pages and the menu.",
@@ -104,7 +110,7 @@ export const settingDefinitions = [
   },
   {
     kind: "switch",
-    section: "distractions",
+    section: "shorts",
     key: "shorts-as-videos",
     label: "Open Shorts as normal videos",
     description: "A Short you open plays in the normal player, so swiping does not take you to the next one.",
@@ -112,7 +118,7 @@ export const settingDefinitions = [
   },
   {
     kind: "switch",
-    section: "distractions",
+    section: "watch",
     key: "hide-app-promos",
     label: "Hide app promotions",
     description: "Removes the “Open app” button and banners that advertise the YouTube app.",
@@ -120,7 +126,7 @@ export const settingDefinitions = [
   },
   {
     kind: "switch",
-    section: "distractions",
+    section: "lists",
     key: "stop-infinite-scroll",
     label: "Stop endless scrolling",
     description: "Search results and other lists end after the first page instead of loading more as you scroll.",

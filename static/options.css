@@ -97,6 +97,15 @@ legend {
   border-top: 0;
 }
 
+.setting[hidden] {
+  display: none;
+}
+
+/* a setting that belongs to the switch above it */
+.setting.dependent {
+  padding-left: 32px;
+}
+
 .setting-text {
   flex: 1 1 12rem;
   min-width: 0;

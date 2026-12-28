@@ -30,6 +30,19 @@ describe("options page", () => {
     expect(legends).toEqual(sections.map((section) => section.title));
   });
 
+  it("shows dimming only while recommendations are shown, below their switch", () => {
+    const hide = form.querySelector<HTMLInputElement>('input.switch[data-key="hide-recommendations"]');
+    const dimRow = form.querySelector<HTMLInputElement>('input.switch[data-key="dim-recommendations"]')?.closest<HTMLElement>(".setting");
+    expect(dimRow?.classList.contains("dependent")).toBe(true);
+    expect(dimRow?.previousElementSibling?.contains(hide ?? null)).toBe(true);
+    expect(dimRow?.hidden).toBe(true);
+    if (hide !== null) {
+      hide.checked = false;
+      hide.dispatchEvent(new Event("change"));
+    }
+    expect(dimRow?.hidden).toBe(false);
+  });
+
   it("makes the whole row of a switch its label", () => {
     const row = form.querySelector<HTMLLabelElement>("label.setting");
     const checkbox = row?.querySelector<HTMLInputElement>("input.switch");
@@ -40,7 +53,7 @@ describe("options page", () => {
   });
 
   it("saves a switch when it is toggled", async () => {
-    const checkbox = form.querySelector<HTMLInputElement>("input.switch");
+    const checkbox = form.querySelector<HTMLInputElement>('input.switch[data-key="disable-autoplay"]');
     checkbox?.click();
     expect(await stored("disable-autoplay")).toBe(false);
   });
