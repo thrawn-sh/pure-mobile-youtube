@@ -1,0 +1,24 @@
+name: Suggest a change
+description: Something else on m.youtube.com that distracts, or a setting you are missing
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The add-on works on m.youtube.com, the mobile site, only. For www.youtube.com, the desktop site, other add-ons exist already.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What distracts you
+      description: What on m.youtube.com, on which page.
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What the add-on could do
+      description: Hide it, switch it off, start differently? A screenshot helps.
+    validations:
+      required: false

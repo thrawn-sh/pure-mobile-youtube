@@ -1,0 +1,54 @@
+name: Something does not work
+description: Something on m.youtube.com is not hidden, not switched off, or the add-on breaks the site
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. A report needs the debug report of the add-on: m.youtube.com changes its markup often, and only the debug report shows what the add-on found on the page. Reports without it are closed.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Which setting, on which page (home, video, search, channel, Shorts), and what you saw.
+      placeholder: Comments still show below the video, although "Hide comments" is on.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: false
+
+  - type: textarea
+    id: debug-report
+    attributes:
+      label: Debug report
+      description: |
+        On the page where it happens, pick the add-on in Firefox's menu (on Android: ⋮ → Extensions → Pure Mobile for YouTube; on the desktop: its button in the toolbar or in the extensions menu). It saves `pure-mobile-for-youtube-debug-<time>.json` to the downloads. Attach that file: tap the field, then the link below it to add files, and pick the file from the downloads (on the desktop, drag it into the field). Do not copy its text in.
+
+        The report contains no titles, names, texts or links from the page and not what you searched for; of you, it contains only the id of the open video. You can open it to check it first.
+      placeholder: Attach the .json file from the downloads
+    validations:
+      required: true
+
+  - type: input
+    id: other-extensions
+    attributes:
+      label: Other extensions on m.youtube.com
+      placeholder: uBlock Origin
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checked
+      options:
+        - label: It still happens after reloading the tab (after an update of the add-on, open tabs keep parts of the previous version until they are reloaded).
+          required: true
+        - label: The setting is on in the add-on's options.
+          required: true
