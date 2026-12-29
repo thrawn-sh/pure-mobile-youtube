@@ -129,8 +129,18 @@ version. Its input chooses the channel:
 
 - `unlisted` (default): signed without a place in the catalogue, installed
   from the release; Mozilla may still review it later
-- `listed`: in the catalogue after its review; the first listed version
-  needs a description, categories and a licence on addons.mozilla.org
+- `listed`: in the catalogue after its review
+
+Every submission carries the notes for the reviewers in
+`amo/approval-notes.txt` (how to rebuild the `.xpi` from the source
+archive). A listed one also carries the listing in `amo/listing.json`:
+name, summary, description (some Markdown), categories for Firefox and
+Firefox for Android, homepage and licence, which the first listed version
+needs. Each listed submission sets them on addons.mozilla.org again, over
+changes made in the Developer Hub, so they are changed in the file. The
+licence is a custom one there: addons.mozilla.org offers GPL 3.0 only as
+`GPL-3.0-only`. Screenshots, the support site and the privacy policy are
+not part of the API; they are kept in the Developer Hub.
 
 The workflow needs the API key of addons.mozilla.org (Developer Hub, Manage
 API Keys) as the repository secrets `AMO_API_KEY` (JWT issuer) and
@@ -167,6 +177,7 @@ loads no remote code; its only permissions are that storage and
 - `static/` manifest, HTML and CSS, copied to `dist/` unchanged
 - `scripts/check-build.mjs` release only after a successful build
 - `scripts/sign.mjs` submission to addons.mozilla.org for signing
+- `amo/` listing on addons.mozilla.org and notes for its reviewers
 - `scripts/build.mjs` esbuild bundling, not minified (readable for the
   addons.mozilla.org source review)
 

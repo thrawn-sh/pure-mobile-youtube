@@ -1,0 +1,13 @@
+The attached source archive rebuilds this package byte for byte. The code is bundled with esbuild but not minified, so dist/ stays readable.
+
+Environment: Node 24.14.0 with npm 11.9.0, the source code review environment of addons.mozilla.org, on Linux or macOS.
+
+In the unpacked source archive:
+
+  npm ci
+  npm run build
+  npm run package
+
+dist/ holds the extension, and artifacts/pure-mobile-youtube-<version>.xpi is the package; its SHA-256 matches the submitted file. Version and file dates come from build-info.json in the archive. With mise (https://mise.jdx.dev), `mise install && mise run install && mise run package` does the same and also runs the type check, web-ext lint and the unit tests.
+
+The add-on runs only on m.youtube.com, keeps its settings in storage.local and sends nothing anywhere. Its entry in the toolbar/menu (background.js) asks the content script to save a debug report; content.js saves it as a local download through a blob: URL and a link, without the downloads permission. The user can attach it to a problem report themselves.

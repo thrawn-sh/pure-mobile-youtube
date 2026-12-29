@@ -1,0 +1,33 @@
+{
+  "default_locale": "en-US",
+  "name": {
+    "en-US": "Pure Mobile for YouTube"
+  },
+  "summary": {
+    "en-US": "m.youtube.com without distractions: no recommendations, Shorts, comments or autoplay. Made for Firefox for Android; each change can be switched off."
+  },
+  "description": {
+    "en-US": "Pure Mobile for YouTube takes the distractions out of m.youtube.com, the mobile site of YouTube. It is made primarily for Firefox for Android and works in Firefox on the desktop as well. Watch what you came for, then leave.\n\nSimilar add-ons already exist for the desktop site, www.youtube.com, but do nothing on m.youtube.com, the site Firefox for Android shows. This one is made for the mobile site only.\n\nEverything below is on from the start; each can be switched off in the add-on's options.\n\n**Home and lists**\n- Hide recommendations: no video feed on the home page, no related videos below the video and no next video at its end. Playlists and mixes keep their next button.\n- Dim related videos while playing, when recommendations are shown\n- Start on your subscriptions instead of the home page\n- Stop endless scrolling: lists end after the first page\n\n**Watch page**\n- Hide comments\n- Hide likes\n- Hide the promotions for the YouTube app\n\n**Shorts**\n- Hide Shorts in search results, on channel pages and in the menu\n- Open Shorts as normal videos, so swiping does not take you to the next one\n\n**Playback**\n- Turn off autoplay\n- Turn off subtitles, including automatically translated ones\n- Play the original audio instead of a dubbed version\n- Stable volume\n- The playback speed and video quality every video starts with\n- Video only when the phone is turned sideways\n\n**Privacy**\n\nThe add-on keeps its settings on the device and nothing else. It collects no data, sends nothing anywhere and loads no remote code; its only permissions are that storage and m.youtube.com.\n\n**Something does not work?**\n\nPick the add-on in Firefox's menu (on Android: ⋮ → Extensions → Pure Mobile for YouTube). It saves a debug report to the downloads, without titles, names or search terms; attach it to a report at https://github.com/thrawn-sh/pure-mobile-youtube/issues\n\nThe source code is on https://github.com/thrawn-sh/pure-mobile-youtube under the GPL 3.0 or later; the same commit always gives the same package, byte for byte.\n\nNot affiliated with or endorsed by YouTube or Google; YouTube is a trademark of Google LLC."
+  },
+  "homepage": {
+    "en-US": "https://github.com/thrawn-sh/pure-mobile-youtube"
+  },
+  "categories": {
+    "firefox": [
+      "photos-music-videos"
+    ],
+    "android": [
+      "photos-music-videos"
+    ]
+  },
+  "version": {
+    "custom_license": {
+      "name": {
+        "en-US": "GNU General Public License v3.0 or later"
+      },
+      "text": {
+        "en-US": "Pure Mobile for YouTube is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.\n\nIt is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.\n\nThe full text of the license: https://www.gnu.org/licenses/gpl-3.0.html, and in the file LICENSE of the source code at https://github.com/thrawn-sh/pure-mobile-youtube"
+      }
+    }
+  }
+}

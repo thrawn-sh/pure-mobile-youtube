@@ -2,10 +2,15 @@
 // its source archive for the review, and waits for the signed package:
 // artifacts/<package name>-<version>-signed.xpi. Run it after `mise run
 // reproducible`, which leaves dist/ and the source archive of the commit.
+// Every submission carries the notes for the reviewers
+// (amo/approval-notes.txt); a listed one also the listing
+// (amo/listing.json): name, summary, description, categories, homepage and
+// licence, which it sets on addons.mozilla.org, over changes made there.
 // The API key comes from WEB_EXT_API_KEY and WEB_EXT_API_SECRET
 // (addons.mozilla.org, Developer Hub, Manage API Keys).
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { buildInfo } from "./build-info.mjs";
@@ -15,7 +20,24 @@ export const channels = ["unlisted", "listed"];
 // stays when the wait ends, and the signed file is on addons.mozilla.org
 export const approvalMilliseconds = 15 * 60 * 1000;
 
-export function signArguments({ channel, sourceArchive, signedDirectory }) {
+export const listingFile = "amo/listing.json";
+export const approvalNotesFile = "amo/approval-notes.txt";
+
+// The metadata for the API of addons.mozilla.org (web-ext sign
+// --amo-metadata): the listing only for the listed channel, where the first
+// version needs it; an unlisted add-on has no page in the catalogue.
+export function amoMetadata({ channel, listing, approvalNotes }) {
+  if (!channels.includes(channel)) {
+    throw new Error(`the channel is ${channels.join(" or ")}, not ${channel}`);
+  }
+  const notes = { approval_notes: approvalNotes.trim() };
+  if (channel === "unlisted") {
+    return { version: notes };
+  }
+  return { ...listing, version: { ...listing.version, ...notes } };
+}
+
+export function signArguments({ channel, sourceArchive, signedDirectory, metadataFile }) {
   if (!channels.includes(channel)) {
     throw new Error(`the channel is ${channels.join(" or ")}, not ${channel}`);
   }
@@ -30,6 +52,8 @@ export function signArguments({ channel, sourceArchive, signedDirectory }) {
     channel,
     "--upload-source-code",
     sourceArchive,
+    "--amo-metadata",
+    metadataFile,
     "--approval-timeout",
     String(approvalMilliseconds),
   ];
@@ -54,9 +78,18 @@ function main() {
     throw new Error("WEB_EXT_API_KEY and WEB_EXT_API_SECRET are not set: the API key of addons.mozilla.org");
   }
 
+  const metadata = amoMetadata({
+    channel,
+    listing: JSON.parse(readFileSync(listingFile, "utf8")),
+    approvalNotes: readFileSync(approvalNotesFile, "utf8"),
+  });
+  const metadataDirectory = mkdtempSync(join(tmpdir(), "amo-metadata-"));
+  const metadataFile = join(metadataDirectory, "metadata.json");
+  writeFileSync(metadataFile, JSON.stringify(metadata));
+
   const signedDirectory = mkdtempSync(join("artifacts", "signed-"));
   try {
-    const result = spawnSync("npx", signArguments({ channel, sourceArchive, signedDirectory }), { stdio: "inherit" });
+    const result = spawnSync("npx", signArguments({ channel, sourceArchive, signedDirectory, metadataFile }), { stdio: "inherit" });
     if (result.status !== 0) {
       throw new Error("web-ext sign failed (see above)");
     }
@@ -69,6 +102,7 @@ function main() {
     console.log(`${output}: version ${version}, signed for the ${channel} channel`);
   } finally {
     rmSync(signedDirectory, { recursive: true, force: true });
+    rmSync(metadataDirectory, { recursive: true, force: true });
   }
 }
 
