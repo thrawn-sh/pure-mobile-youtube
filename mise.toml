@@ -2,6 +2,12 @@
 betterleaks = "2.0.3"
 node = "24.14.0"
 
+# mise.lock pins the download URL and checksum of every tool; mise install
+# refuses an artifact whose checksum differs. Renovate updates it together with
+# mise.toml (mise lock in safe mode). After changing a version by hand: mise lock
+[settings]
+lockfile_platforms = ["linux-x64", "linux-arm64"]
+
 [tasks.install]
 description = "Install the pinned dependencies from package-lock.json"
 run = "npm ci --no-fund --no-audit"
